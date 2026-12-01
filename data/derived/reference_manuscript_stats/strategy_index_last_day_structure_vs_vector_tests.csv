@@ -1,0 +1,6 @@
+exp_iter,maze_name,test,metric,alternative,n_subjects,last_day,structure_mean,vector_mean,mean_structure_minus_vector,df,t,p,cohens_d
+1,original,one_sample_t_last_day_structure_gt_vector,structure_minus_vector,greater_than_zero,8,9,0.5462834350392058,0.42992855183592843,0.11635488320327744,7,11.324276645177896,4.686225243113919e-06,4.003736403918869
+2,fully,one_sample_t_last_day_structure_gt_vector,structure_minus_vector,greater_than_zero,8,10,0.6423916520978914,0.47469415585581254,0.1676974962420788,7,27.378012613993906,1.1126819517384623e-08,9.679589187382962
+2,original,one_sample_t_last_day_structure_gt_vector,structure_minus_vector,greater_than_zero,8,10,0.6888355728660842,0.5581522728316763,0.13068330003440792,7,9.105037407151787,1.9776874821497075e-05,3.219116846777104
+2,maze1,one_sample_t_last_day_structure_gt_vector,structure_minus_vector,greater_than_zero,8,12,0.8083230206379155,0.05447209717600863,0.7538509234619069,7,24.155095874108024,2.6519691581351553e-08,8.540116046396488
+2,maze2,one_sample_t_last_day_structure_gt_vector,structure_minus_vector,greater_than_zero,8,10,0.7105109794725359,0.3864199085224493,0.3240910709500867,7,17.591748230865747,2.3624031305611527e-07,6.21962223348581

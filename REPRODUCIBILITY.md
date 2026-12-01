@@ -1,0 +1,31 @@
+# Reproducibility Guide
+
+## Pinning Companion Libraries (`mazex` and `pycbm`)
+
+Both `mazex` (<https://github.com/michaelfsp/mazeX>) and `pycbm` (<https://github.com/michaelfsp/pycbm>) are active research libraries that may continue to evolve after publication. To guarantee that the manuscript analyses remain reproducible regardless of future library refactoring:
+
+1. `pyproject.toml` and `pixi.toml` pin both libraries to immutable release tags (`v1.0.0-gridmaze`) rather than floating branches (`main`/`master`).
+2. `pixi.lock` pins exact resolved package versions for reproducible installation via `pixi install --frozen`.
+3. `data/CHECKSUMS.sha256` records SHA-256 digests for all published datasets and derived caches.
+4. `scripts/verify_parity.py` checks every regenerated statistical table, JSON summary, and LaTeX macro against the published manuscript outputs.
+
+## Fast Mode vs. Full Mode
+
+- **`--mode fast`** (`pixi run reproduce-fast`) recomputes all empirical behavioral metrics, dataset totals, repeated-measures ANOVAs, optimal-choice tests, empirical strategy indices, within-day local-linear curves, and Holm-adjusted slope tests (Table S2) directly from `data/`, and uses the bundled derived caches in `data/derived/` for the four computationally expensive stages (GP path-efficiency surfaces, 7-model Stage-1 HBI fits, 1,000×8 posterior-predictive trajectories, and 200×5,000 strategy-index KDE contours).
+- **`--mode full`** (`pixi run reproduce-full`) recomputes all four expensive stages from scratch. Individual stages can also be recomputed selectively using `--recompute-gp`, `--refit-hbi`, `--resimulate-indices`, and `--resimulate-posterior`.
+
+### Note on Figure 5c Posterior Predictive Resimulation
+
+In `--mode fast`, Figure 5c loads the archived 1,000-draw × 8-subject posterior-predictive excess-step trajectories (`data/derived/posterior_predictive/subject_draw_excess_steps.csv.gz`), reproducing the exact curves and 95% predictive intervals in the manuscript. When running `--resimulate-posterior`, a Numba-accelerated kernel resimulates all 1,000 × 8 uncapped trajectories from the fitted winning model (accumulating experience per maze with canonical Maze B and matching the archived parameter draws and seeds); minor differences in graph neighbor-iteration ordering between the JSON graph reconstruction and the original in-memory NetworkX graphs can shift individual trajectory realizations on non-`fully` mazes by tiny Monte Carlo sampling noise (~0.01 excess steps across 1,000 replicates) while reproducing the same group curves and 95% intervals.
+
+## Expected Runtimes (CPU-only, 8 cores)
+
+| Command | Scope | Typical runtime |
+|---|---|---|
+| `pixi run test` | Integrity, checksums, maze decoding, unit tests | ~5 s |
+| `pixi run reproduce-fast` | All empirical stats, ANOVAs, within-day slopes, and all numerical figures | ~2–3 min |
+| `pixi run verify-parity` | Full checksum + exact numerical parity audit | ~3 s |
+| `python scripts/reproduce_all.py --recompute-gp` | Recompute Figure 3c exact Markov-chain GP surfaces | ~2–4 min |
+| `python scripts/reproduce_all.py --refit-hbi` | Refit all 7 Stage-1 Laplace + HBI models from scratch | ~10–25 min |
+| `python scripts/reproduce_all.py --resimulate-indices` | Re-run 200 × 5,000 Numba index simulations + KDE contours | ~3–6 min |
+| `python scripts/reproduce_all.py --resimulate-posterior` | Re-run 1,000 × 8 Numba uncapped posterior-predictive trajectories | ~1–2 min |

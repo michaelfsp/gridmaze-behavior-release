@@ -1,0 +1,4 @@
+exp_iter,maze_name,test,metric,alternative,first_day,n_subjects,n_subject_day_rows,n_choices,mean_optimal_choice_rate,mean_chance_rate,mean_optimal_minus_chance,df,t,p,cohens_d
+2,maze1,one_sample_t_first_day_optimal_gt_chance,optimal_choice_rate_minus_chance_rate,greater_than_zero,1,8,8,1037,0.7493206945094252,0.5,0.2493206945094252,7,9.896086281499219,1.1459203183781584e-05,3.4987948584276314
+2,maze2,one_sample_t_first_day_optimal_gt_chance,optimal_choice_rate_minus_chance_rate,greater_than_zero,1,8,8,917,0.8350272219031957,0.5,0.33502722190319567,7,19.969751308232674,9.876921659117503e-08,7.060373284330127
+2,original,one_sample_t_first_day_optimal_gt_chance,optimal_choice_rate_minus_chance_rate,greater_than_zero,1,8,8,297,0.5737893546851626,0.5,0.07378935468516253,7,3.34440358207616,0.006172490628036353,1.1824252259553165

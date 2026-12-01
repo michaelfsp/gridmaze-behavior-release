@@ -1,0 +1,13 @@
+{
+  "n_replicates": 1000,
+  "n_subjects": 8,
+  "trials_per_replicate": 61782,
+  "winning_model": 6,
+  "matched_native_subject_draw_checkpoints": 256,
+  "matched_native_trial_summaries": 1977024,
+  "matched_original_fig5c_subject_day_values": 5376,
+  "simulation_notebook_sha256": "f11cd23ad82332f89f1fb2877c67e37b61c7775515ef9fa724a14fe1e7ae7576",
+  "fit_sha256": "4904ea44bcf4028dbed75f1d415205f44f9807c298d88ffbc50ff6e435b07e5b",
+  "simulation_stitching": "Original schedule outside Maze B, canonical graph for Maze B",
+  "original_seed": 7
+}

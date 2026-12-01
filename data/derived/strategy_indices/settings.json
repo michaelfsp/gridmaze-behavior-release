@@ -1,0 +1,33 @@
+{
+  "two_sd_structure_vector": [
+    2.4155520077244503,
+    1.5711956096358914
+  ],
+  "panels": {
+    "original-exp1": {
+      "day": 1,
+      "target_steps": 374.375,
+      "goal_list_length": 130
+    },
+    "fully": {
+      "day": 1,
+      "target_steps": 1003.0,
+      "goal_list_length": 720
+    },
+    "original-exp2": {
+      "day": 1,
+      "target_steps": 1169.25,
+      "goal_list_length": 615
+    },
+    "maze1": {
+      "day": 1,
+      "target_steps": 1100.5,
+      "goal_list_length": 380
+    },
+    "maze2": {
+      "day": 10,
+      "target_steps": 1599.875,
+      "goal_list_length": 1040
+    }
+  }
+}

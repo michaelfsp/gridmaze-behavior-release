@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "maze_names": [
+    "fully",
+    "original",
+    "maze1",
+    "maze2"
+  ],
+  "metric": "path_efficiency",
+  "bounds": [
+    [
+      0.0,
+      8.0
+    ],
+    [
+      0.0,
+      8.0
+    ]
+  ],
+  "n_init": 128,
+  "n_grid": 120,
+  "nav_scale": 0.6364579902509653,
+  "seed": 0
+}

@@ -1,0 +1,3 @@
+exp_iter,total_trials,total_steps,steps_location_degree_gt_1,steps_location_degree_gt_2,steps_first_visit_location_degree_gt_2
+1,4911,50830,47943,25341,21367
+2,61792,507104,496036,293430,266978

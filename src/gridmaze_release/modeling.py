@@ -1,0 +1,247 @@
+"""Hierarchical Bayesian Inference (HBI) conditional-logit model comparison."""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import pickle
+from functools import partial
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pandas as pd
+import pycbm
+
+from .data import LoadedStudyData
+from .features import prepare_data_arrays_nkd
+from .paths import derived_dir
+
+jax.config.update("jax_enable_x64", True)
+
+FEATURE_SHORT_NAME = {
+    "antibackward": "AB",
+    "euclidean": "Euc",
+    "maze_step_log_count": "mslc",
+    "optimal": "Op",
+}
+
+STAGE1_SUBSETS = [
+    ["antibackward", "euclidean", "optimal"],
+    ["antibackward", "euclidean", "maze_step_log_count*euclidean", "optimal"],
+    [
+        "antibackward",
+        "maze_step_log_count*antibackward",
+        "euclidean",
+        "maze_step_log_count*euclidean",
+        "optimal",
+    ],
+    ["antibackward", "euclidean", "optimal", "maze_step_log_count*optimal"],
+    [
+        "antibackward",
+        "maze_step_log_count*antibackward",
+        "euclidean",
+        "optimal",
+        "maze_step_log_count*optimal",
+    ],
+    [
+        "antibackward",
+        "euclidean",
+        "maze_step_log_count*euclidean",
+        "optimal",
+        "maze_step_log_count*optimal",
+    ],
+    [
+        "antibackward",
+        "maze_step_log_count*antibackward",
+        "euclidean",
+        "maze_step_log_count*euclidean",
+        "optimal",
+        "maze_step_log_count*optimal",
+    ],
+]
+
+STAGE1_FEATURE_ORDER = [
+    "antibackward",
+    "maze_step_log_count*antibackward",
+    "euclidean",
+    "maze_step_log_count*euclidean",
+    "optimal",
+    "maze_step_log_count*optimal",
+]
+
+FEATURE_DISPLAY_LABELS = {
+    "antibackward": "Anti-backward",
+    "maze_step_log_count*antibackward": "Anti-backward x\nexperience",
+    "euclidean": "Vector",
+    "maze_step_log_count*euclidean": "Vector x\nexperience",
+    "optimal": "Structure",
+    "maze_step_log_count*optimal": "Structure x\nexperience",
+}
+
+DEFAULT_OPTCONFIG = {
+    "parallel": False,
+    "parallel_inits": False,
+    "numba_optims": False,
+    "explicit_hess": False,
+    "interface": "scipy",
+    "algorithm": "L-BFGS-B",
+    "numinit": 0,
+    "numinit_med": 0,
+    "numinit_up": 0,
+    "tolgrad": 0.1,
+    "tol": 1e-12,
+    "tolgrad_liberal": [0.5],
+    "jax_fun_mode": "fun_jac_and_hess",
+    "verbose": False,
+}
+
+DEFAULT_HBI_CONFIG = {
+    "parallel": False,
+    "initialize": "all_r_1",
+}
+
+HBI_NAME = "model_comparison_empirical_sds_optimal_sd"
+PRIOR_VARIANCE = 6.25
+
+
+def feature_to_shortname(feature: str) -> str:
+    if "*" in feature:
+        multiplier, base = feature.split("*")
+        return f"{FEATURE_SHORT_NAME[multiplier]}*{FEATURE_SHORT_NAME[base]}"
+    return FEATURE_SHORT_NAME[feature]
+
+
+def model_shortname(subset: list[str], sort_features: bool = True) -> str:
+    features = sorted(subset) if sort_features else subset
+    return "+".join(feature_to_shortname(f) for f in features)
+
+
+@jax.jit
+def condlogit_loss_pre(
+    beta: jnp.ndarray,
+    data: dict,
+    feat_idxs: tuple[int, ...],
+):
+    X = data["X"]
+    y = data["y"]
+    avail = data["avail"]
+    X_sel = jnp.where(avail[..., None], X[..., feat_idxs], 0.0)
+    U = jnp.einsum("nkd,d->nk", X_sel, jnp.atleast_1d(beta.squeeze()))
+    U = jnp.where(avail, U, -jnp.inf)
+    log_den = jax.nn.logsumexp(U, axis=1)
+    chosen = jnp.take_along_axis(U, y[:, None], axis=1).squeeze()
+    return jnp.sum(chosen - log_den)
+
+
+def load_or_fit_stage1_hbi(
+    study: LoadedStudyData,
+    task_dir: Path | None = None,
+    refit: bool = False,
+) -> tuple[dict, Path]:
+    """Load precomputed Stage-1 HBI results or refit all 7 models from scratch."""
+    target_dir = task_dir or (derived_dir() / "hbi_stage1")
+    hbi_path = target_dir / f"hbi__{HBI_NAME}"
+    if not refit and hbi_path.exists():
+        with hbi_path.open("rb") as f:
+            return pickle.load(f), hbi_path
+
+    target_dir.mkdir(parents=True, exist_ok=True)
+    np.random.seed(7)
+    features_list = sorted({f for subset in STAGE1_SUBSETS for f in subset})
+    data_arrays_nkd, _ = prepare_data_arrays_nkd(
+        study.super_dfs_exp2,
+        features_list,
+        mazes_dic=study.mazes_dic,
+        prior_dict=study.prior_dict,
+        feature_scale="empirical_choice_set",
+        force_numeric_features={"optimal"},
+    )
+
+    models_nkd = []
+    fcbm_maps = []
+    for subset in STAGE1_SUBSETS:
+        idxs = tuple(features_list.index(f) for f in subset)
+        model = partial(condlogit_loss_pre, feat_idxs=idxs)
+        models_nkd.append(model)
+        prior = {"mean": np.zeros(len(subset)), "variance": PRIOR_VARIANCE}
+        fname = str(
+            target_dir / f"lap__{model_shortname(subset, sort_features=False)}.pickle"
+        )
+        fcbm_maps.append(fname)
+        pycbm.cbm_lap(
+            data_arrays_nkd,
+            model,
+            prior,
+            fname,
+            pconfig=copy.deepcopy(DEFAULT_OPTCONFIG),
+        )
+
+    pycbm.cbm_hbi(
+        data_arrays_nkd,
+        models_nkd,
+        fcbm_maps,
+        str(hbi_path),
+        config=copy.deepcopy(DEFAULT_HBI_CONFIG),
+        optimconfigs=copy.deepcopy(DEFAULT_OPTCONFIG),
+    )
+    cbm = pycbm.cbm_hbi_null(data_arrays_nkd, str(hbi_path), models=models_nkd)
+    return cbm, hbi_path
+
+
+def summarize_stage1_hbi(cbm: dict) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+    """Return model-comparison table, winning-model parameter table, and Table S1 LaTeX rows."""
+    n_models = len(STAGE1_SUBSETS)
+    freq = np.asarray(cbm["output"]["model_frequency"], dtype=float).reshape(n_models)
+    ep = np.asarray(cbm["output"]["exceedance_prob"], dtype=float).reshape(n_models)
+    pep = np.asarray(cbm["output"]["protected_exceedance_prob"], dtype=float).reshape(
+        n_models
+    )
+    winner = int(np.nanargmax(pep if np.isfinite(pep).any() else ep))
+
+    comparison = pd.DataFrame(
+        {
+            "model": np.arange(1, n_models + 1),
+            "model_name": [model_shortname(s) for s in STAGE1_SUBSETS],
+            "model_frequency": freq,
+            "exceedance_probability": ep,
+            "protected_exceedance_probability": pep,
+        }
+    )
+
+    pvals, tstats = pycbm.cbm_hbi_ttest(cbm, winner, 0)
+    pvals = np.atleast_1d(pvals)
+    tvals = np.atleast_1d(tstats["tstat"])
+    df = int(tstats["df"])
+    means = np.asarray(cbm["output"]["group_mean"][winner], dtype=float).reshape(-1)
+    errs = np.asarray(
+        cbm["output"]["group_hierarchical_errorbar"][winner], dtype=float
+    ).reshape(-1)
+
+    param_rows = []
+    for i, name in enumerate(STAGE1_SUBSETS[winner]):
+        param_rows.append(
+            {
+                "winning_model_index": winner + 1,
+                "winning_model_frequency": float(freq[winner]),
+                "winning_model_pep": float(pep[winner]),
+                "parameter": name,
+                "group_mean": float(means[i]),
+                "hierarchical_errorbar": float(errs[i]),
+                "df": df,
+                "t": float(tvals[i]),
+                "p": float(pvals[i]),
+            }
+        )
+    params_df = pd.DataFrame(param_rows)
+
+    tex_lines = []
+    for m_idx, subset in enumerate(STAGE1_SUBSETS, start=1):
+        bullets = [r"$\bullet$" if f in subset else "" for f in STAGE1_FEATURE_ORDER]
+        tex_lines.append(
+            " & ".join([str(m_idx), *bullets, f"{freq[m_idx-1]:.3f}", f"{pep[m_idx-1]:.3f}"])
+            + r" \\"
+        )
+    return comparison, params_df, "\n".join(tex_lines) + "\n"

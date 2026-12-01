@@ -1,0 +1,75 @@
+# Flexible route planning and rapid structure learning by mice in complex environments — Public Data and Analysis Code
+
+This repository contains the FAIR public behavioral dataset, maze-optimisation dataset, and portable analysis code accompanying the manuscript:
+
+> **Flexible route planning and rapid structure learning by mice in complex environments**
+> Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
+
+## Companion Repositories
+
+- **Maze graph & analysis library (`mazex`)**: <https://github.com/michaelfsp/mazeX> (pinned to tag `v1.0.0-gridmaze`)
+- **Hierarchical Bayesian Inference library (`pycbm`)**: <https://github.com/michaelfsp/pycbm> (pinned to tag `v1.0.0-gridmaze`)
+- **Grid-maze open-source hardware designs**: <https://github.com/pyControl/hardware/tree/master/GridMaze>
+
+## Repository Layout
+
+- `data/` — Open, non-proprietary FAIR datasets (`behavior_steps.csv.gz`, `pretraining_sessions.csv`, `maze_graphs.json`, `maze_search_ensemble.csv.gz`), SHA-256 integrity manifest (`data/CHECKSUMS.sha256`), and precomputed derived caches (`data/derived/`) for fast reproduction. See [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
+- `src/gridmaze_release/` — Portable Python package implementing data loading, feature standardization, statistical testing, HBI conditional-logit model fitting, posterior predictive simulation, strategy-index simulation, maze-optimisation analysis, and figure generation.
+- `scripts/reproduce_all.py` — Master CLI to reproduce all manuscript statistics, tables, and numerical figure panels in either `--mode fast` or `--mode full`.
+- `scripts/verify_parity.py` — Verifies SHA-256 checksums and numerical parity against all published manuscript CSVs and LaTeX statistic macros.
+- `tests/test_release.py` — Automated integrity and unit test suite.
+
+## Quickstart
+
+### Option 1: Using Pixi (recommended)
+
+```bash
+pixi install
+pixi run test
+pixi run reproduce-fast
+pixi run verify-parity
+```
+
+### Option 2: Using Python (`venv` / `conda` + `pip`)
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -e ".[dev]"
+pytest -q
+python scripts/reproduce_all.py --mode fast
+python scripts/verify_parity.py
+```
+
+If you downloaded the `data/` archive separately (e.g., from Zenodo), set `GRIDMAZE_DATA_DIR=/path/to/data` before running any script.
+
+## Reproduction Modes
+
+- **Fast mode** (`python scripts/reproduce_all.py --mode fast`, ~1–2 minutes on a laptop CPU): recomputes all empirical behavioral summaries, dataset counts, repeated-measures ANOVAs, optimal-choice tests, empirical strategy indices, within-day local-linear curves and Holm-adjusted slope tests (Table S2), and renders all numerical figure panels using the bundled derived HBI fits, GP surfaces, posterior-predictive draws, and dense KDE contours.
+- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits (Table S1, Figure 5b), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
+
+See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping and runtime notes.
+
+## Manuscript Figure and Table Mapping
+
+| Manuscript item | Generated output(s) |
+|---|---|
+| Figure 2a–d (Pilot experiment) | `outputs/figures/fig2a_exp1_trial_counts.*`, `fig2b_exp1_excess_steps.*`, `fig2c_exp1_optimal_choice_rate.*`, `fig2d_exp1_strategy_indices.*` |
+| Figure 3a–c (Maze optimisation) | `outputs/figures/fig3a_maze_search_pointcloud.*`, `fig3b_maze_layouts_centrality.*`, `fig3c_gp_path_efficiency_row.*` |
+| Figure 4a–d (Main experiment) | `outputs/figures/fig4a_exp2_trial_counts.*`, `fig4b_exp2_excess_steps.*`, `fig4c_exp2_optimal_choice_rate.*`, `fig4d_exp2_strategy_indices.*` |
+| Figure 5b–c (Choice model & posterior predictive) | `outputs/figures/fig5b_hbi_winning_parameters.*`, `fig5c_posterior_predictive_excess_steps.*` |
+| Figure S1 (Pretraining) | `outputs/figures/figS1_pretraining.*` |
+| Figure S2 (Top informative mazes) | `outputs/figures/figS2_top_informative_mazes.*` |
+| Figure S3 (Egocentric turning / U-turns) | `outputs/figures/figS3_egocentric_polar_summary.*` |
+| Figure S5 (Within-day excess steps) | `outputs/figures/figS5_within_day_excess_steps.*` |
+| Table S1 (Stage-1 HBI model comparison) | `outputs/stats/model_comparison_stage1.csv`, `model_comparison_stage1_rows.tex` |
+| Table S2 (Within-day slope tests) | `outputs/stats/exp2_within_day_raw_slopes_panel_tests.csv`, `exp2_within_day_raw_slopes_macros.tex` |
+| Inline Results statistics & ANOVAs | `outputs/stats/results_claim_stats.tex` and accompanying CSVs in `outputs/stats/` |
+
+*Note:* Apparatus photographs and schematic panels (Figure 1, Figure 5a, Figure S4) are static artwork in the manuscript repository. Published multi-panel composite figures (`pilot_exp.svg`, `optimisation.svg`, `main_exp.svg`, `model.svg`, `within-day.svg`) were assembled from the numerical panels generated here.
+
+## Licenses
+
+- **Code** (`src/`, `scripts/`, `tests/`): [GNU General Public License v3.0 (GPL-3.0)](LICENSE) (matching the external companion dependencies `mazex` and `pycbm`).
+- **Data** (`data/`): [CC-BY-4.0](DATA_LICENSE).

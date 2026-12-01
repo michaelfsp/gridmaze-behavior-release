@@ -1,0 +1,14 @@
+{
+  "criterion": "conditional_unique",
+  "reference": 0.5,
+  "date": "2026-11-16",
+  "observed_choice_condition": "either unique non-backward recommendation",
+  "first_visit_only": true,
+  "physical_topology": true,
+  "zero_start_trials_excluded": true,
+  "choice_counts": {
+    "exp1": 1682,
+    "exp2": 38591
+  },
+  "policy_bound": "At most 0.5 for any nonnegative Euclidean-softmax strength plus anti-backward weight"
+}

@@ -1,0 +1,48 @@
+{
+  "condition": "corrected",
+  "winning_model": 6,
+  "n_choices": 507104,
+  "choices_per_subject": {
+    "10I": 74508,
+    "10II": 49626,
+    "10III": 71487,
+    "11I": 77181,
+    "11II": 54963,
+    "12I": 58987,
+    "12II": 56222,
+    "12III": 64130
+  },
+  "count_multiplier_standardization": "subject_maze",
+  "feature_scale": "empirical_choice_set",
+  "force_numeric_features": [
+    "optimal"
+  ],
+  "optconfig": {
+    "parallel": false,
+    "parallel_inits": false,
+    "numba_optims": false,
+    "explicit_hess": false,
+    "interface": "scipy",
+    "algorithm": "L-BFGS-B",
+    "tolgrad": 0.1,
+    "tol": 1e-12,
+    "tolgrad_liberal": [
+      0.5
+    ],
+    "jax_fun_mode": "fun_jac_and_hess",
+    "numinit": 0,
+    "numinit_med": 0,
+    "numinit_up": 0,
+    "verbose": false
+  },
+  "hbi_config": {
+    "parallel": false,
+    "initialize": "all_r_1"
+  },
+  "arrays_sha256": "d6b2b8d32c2d3e6c49abf6bbdda07d8491feb8eec8a1c236940768fdd5bbb397",
+  "source_sha256": {
+    "notebooks/_methods.py": "6c0e98eb7cf0c2f125987caca84bdc572d5de5fa040093425c4b836d1d8c8bb7",
+    "notebooks/_model_comparison_specs.py": "9877f02d67cb4c0cb6a4324e39f46bd9dfdf8e6a59805aaf9b101d51b5794fd2",
+    "scripts/refit_split_recording_models.py": "716dce20f90583d45d646e20743dc1acd002711f8379c08f449ce6489466c143"
+  }
+}
