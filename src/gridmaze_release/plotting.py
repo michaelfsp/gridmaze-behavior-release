@@ -11,7 +11,7 @@ import pandas as pd
 import pycbm
 import seaborn as sns
 from matplotlib.lines import Line2D
-from matplotlib.patches import Polygon
+from matplotlib.patches import Patch, Polygon
 from matplotlib.ticker import MaxNLocator
 from scipy import stats
 
@@ -165,51 +165,135 @@ def plot_strategy_index_panels(
     """Figures 2d & 4d: Vector vs structure index planes with 95% simulated KDE contours."""
     contours = load_or_simulate_strategy_index_contours(study, resimulate=resimulate)
     idx_df = stats_dict["strategy_indices"]
-    agent_colors = {"vector": "#5b8fd9", "structure": "#e07a5f"}
+    # Match the manuscript's purple_olive palette (notebooks/indices_plot.qmd).
+    agent_colors = {"vector": "#bcbd22", "structure": "#9467bd"}
+    first_color = "0.20"
+    last_color = "0.85"
 
     def _draw_panel(ax, exp_iter: int, maze_name: str, panel_key: str, title: str):
+        ax.set_facecolor("#f7f7f7")
+        ax.set_axisbelow(True)
+        ax.grid(True, color="white", linewidth=0.8)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+
         for agent in ("vector", "structure"):
             spec = contours[panel_key][agent]
             for ring in spec["contour_polygons"]:
                 poly = Polygon(
-                    np.asarray(ring), closed=True, facecolor=agent_colors[agent],
-                    edgecolor="none", alpha=0.25, zorder=1,
+                    np.asarray(ring),
+                    closed=True,
+                    facecolor=agent_colors[agent],
+                    edgecolor="none",
+                    alpha=0.35,
+                    zorder=1,
                 )
                 ax.add_patch(poly)
             mc = np.asarray(spec["mean_curve"])
-            ax.plot(mc[:, 0], mc[:, 1], color=agent_colors[agent], linewidth=1.6, zorder=2, label=agent.title())
+            ax.plot(
+                mc[:, 0],
+                mc[:, 1],
+                color=agent_colors[agent],
+                linestyle="--",
+                linewidth=1.5,
+                zorder=2,
+            )
 
         sub = idx_df[(idx_df["exp_iter"] == exp_iter) & (idx_df["maze_name"] == maze_name)]
         first_day, last_day = int(sub["maze_day"].min()), int(sub["maze_day"].max())
         d1 = sub[sub["maze_day"] == first_day]
         d_last = sub[sub["maze_day"] == last_day]
+
+        first_by_subj = d1.set_index("subject")[["structure_index", "vector_index"]]
+        last_by_subj = d_last.set_index("subject")[["structure_index", "vector_index"]]
+        for subj in sorted(set(first_by_subj.index).intersection(last_by_subj.index)):
+            first_point = first_by_subj.loc[subj].to_numpy(dtype=float)
+            last_point = last_by_subj.loc[subj].to_numpy(dtype=float)
+            if not (np.isfinite(first_point).all() and np.isfinite(last_point).all()):
+                continue
+            ax.annotate(
+                "",
+                xy=last_point,
+                xytext=first_point,
+                arrowprops=dict(
+                    arrowstyle="->",
+                    lw=1.1,
+                    color="0.15",
+                    alpha=0.75,
+                    mutation_scale=8,
+                    shrinkA=3,
+                    shrinkB=3,
+                ),
+                zorder=4,
+            )
+
         ax.scatter(
-            d1["structure_index"], d1["vector_index"],
-            facecolors="white", edgecolors="black", s=36, zorder=4, label=f"Day {first_day}",
+            d1["structure_index"],
+            d1["vector_index"],
+            marker="o",
+            s=46,
+            c=first_color,
+            edgecolors="white",
+            linewidths=0.7,
+            zorder=5,
         )
         ax.scatter(
-            d_last["structure_index"], d_last["vector_index"],
-            facecolors="black", edgecolors="black", s=36, zorder=5, label=f"Day {last_day}",
-        )
-        m1 = (d1["structure_index"].mean(), d1["vector_index"].mean())
-        m2 = (d_last["structure_index"].mean(), d_last["vector_index"].mean())
-        ax.annotate(
-            "", xy=m2, xytext=m1,
-            arrowprops=dict(arrowstyle="->", color="black", lw=1.6), zorder=6,
+            d_last["structure_index"],
+            d_last["vector_index"],
+            marker="^",
+            s=58,
+            c=last_color,
+            edgecolors=first_color,
+            linewidths=0.7,
+            zorder=5,
         )
         ax.set(xlim=(0, 1), ylim=(0, 1), aspect="equal", title=title)
         ax.set_xlabel("Structure index")
         ax.set_ylabel("Vector index")
 
+    legend_handles = [
+        Patch(facecolor=agent_colors["structure"], edgecolor="none", alpha=0.5, label="Structure (95% KDE)"),
+        Patch(facecolor=agent_colors["vector"], edgecolor="none", alpha=0.5, label="Vector (95% KDE)"),
+        Line2D(
+            [],
+            [],
+            marker="o",
+            linestyle="",
+            markerfacecolor=first_color,
+            markeredgecolor="white",
+            markersize=6.5,
+            label="First day",
+        ),
+        Line2D(
+            [],
+            [],
+            marker="^",
+            linestyle="",
+            markerfacecolor=last_color,
+            markeredgecolor=first_color,
+            markersize=7.0,
+            label="Last day",
+        ),
+        Line2D([], [], color="0.15", lw=1.1, alpha=0.75, label="Subject change"),
+    ]
+
     # Fig 2d (pilot)
-    fig, ax = plt.subplots(figsize=(3.8, 3.8))
+    fig, ax = plt.subplots(figsize=(4.2, 4.2))
     _draw_panel(ax, 1, "original", "original-exp1", "Pilot: Original")
-    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.legend(
+        handles=legend_handles,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.85,
+        edgecolor="none",
+        fontsize=7.5,
+        loc="upper left",
+    )
     fig.tight_layout()
     _save(fig, out_dir, "fig2d_exp1_strategy_indices")
 
     # Fig 4d (main: 4 mazes in one row)
-    fig, axes = plt.subplots(1, 4, figsize=(14, 3.6), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(14.5, 3.9), sharex=True, sharey=True)
     main_panels = [
         (2, "fully", "fully", "Fully"),
         (2, "original", "original-exp2", "Original"),
@@ -220,8 +304,15 @@ def plot_strategy_index_panels(
         _draw_panel(ax, ei, m, key, title)
         if i > 0:
             ax.set_ylabel("")
-    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
-    fig.tight_layout()
+    fig.legend(
+        handles=legend_handles,
+        loc="lower center",
+        ncol=5,
+        frameon=False,
+        fontsize=9,
+        bbox_to_anchor=(0.5, -0.02),
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     _save(fig, out_dir, "fig4d_exp2_strategy_indices")
 
 
@@ -411,28 +502,103 @@ def plot_supplementary_panels(study: LoadedStudyData, out_dir: Path) -> None:
     summ["ci_low"] = summ["mean"] - margin
     summ["ci_high"] = summ["mean"] + margin
 
-    fig, axes = plt.subplots(4, 4, figsize=(12, 9.5), sharex=True, sharey=True)
     day_order = [1, 2, 3, 10]
-    maze_labels = {"fully": "Fully", "original": "Original", "maze1": "Maze A", "maze2": "Maze B"}
-    for r_i, maze in enumerate(MAZE_ORDER):
-        for c_i, day in enumerate(day_order):
+    maze_labels = {"fully": "fully", "original": "original", "maze1": "maze A", "maze2": "maze B"}
+    fig, axes = plt.subplots(
+        len(day_order), len(MAZE_ORDER), figsize=(16, 11), sharex=True, sharey=True, squeeze=False
+    )
+    for r_i, day in enumerate(day_order):
+        for c_i, maze in enumerate(MAZE_ORDER):
             ax = axes[r_i, c_i]
             sub_f = fitted[(fitted["maze_name"] == maze) & (fitted["maze_day"] == day)]
             for _, sgrp in sub_f.groupby("subject"):
-                ax.plot(sgrp["trial_number"], sgrp["value"], color=MAZE_PALETTE[maze], alpha=0.22, lw=0.8)
+                sgrp = sgrp.sort_values("trial_number")
+                ax.plot(
+                    sgrp["trial_number"],
+                    sgrp["value"],
+                    color="0.75",
+                    alpha=0.35,
+                    linewidth=0.8,
+                    zorder=1,
+                )
             sub_s = summ[(summ["maze_name"] == maze) & (summ["maze_day"] == day)].sort_values("trial_number")
-            ax.fill_between(sub_s["trial_number"], sub_s["ci_low"], sub_s["ci_high"], color=MAZE_PALETTE[maze], alpha=0.25)
-            ax.plot(sub_s["trial_number"], sub_s["mean"], color=MAZE_PALETTE[maze], lw=2.0)
-            if r_i == 0:
-                ax.set_title(f"Maze day {day}", fontsize=11)
-            if c_i == 0:
-                ax.set_ylabel(f"{maze_labels[maze]}\nExcess steps", fontsize=10)
-            if r_i == 3:
-                ax.set_xlabel("Trial number", fontsize=10)
-            ax.set_xlim(1, 75)
+            ax.fill_between(
+                sub_s["trial_number"],
+                sub_s["ci_low"],
+                sub_s["ci_high"],
+                color=MAZE_PALETTE[maze],
+                alpha=0.2,
+                linewidth=0,
+                zorder=2,
+            )
+            ax.plot(
+                sub_s["trial_number"],
+                sub_s["mean"],
+                color=MAZE_PALETTE[maze],
+                linewidth=2.0,
+                zorder=3,
+            )
+            ax.set_xlim(0, 75)
+            ax.set_xticks([0, 15, 30, 45, 60, 75])
             ax.set_ylim(0, 20)
+            ax.set_yticks([0, 5, 10, 15, 20])
+            ax.set_title(maze_labels[maze] if r_i == 0 else "", fontsize=22, pad=12)
+            ax.set_xlabel("")
+            ax.set_ylabel(f"Day {day}" if c_i == 0 else "", fontsize=22, labelpad=10)
+            ax.tick_params(axis="both", labelsize=20)
             sns.despine(ax=ax)
-    fig.tight_layout()
+
+    fig.supxlabel("Trial within maze day", fontsize=22)
+    fig.supylabel("Smoothed excess steps per trial", fontsize=22)
+    fig.tight_layout(h_pad=1.5, w_pad=1.2, rect=(0.025, 0.025, 1, 1))
+
+    # Zoom-in inset for Maze B, Day 1 (trials 1–15), matching manuscript Figure S5.
+    inset_parent = axes[day_order.index(1), MAZE_ORDER.index("maze2")]
+    early_inset = inset_parent.inset_axes([0.43, 0.48, 0.53, 0.44])
+    early_f = fitted[
+        (fitted["maze_name"] == "maze2")
+        & (fitted["maze_day"] == 1)
+        & (fitted["trial_number"] <= 15)
+    ]
+    for _, sgrp in early_f.groupby("subject"):
+        sgrp = sgrp.sort_values("trial_number")
+        early_inset.plot(
+            sgrp["trial_number"],
+            sgrp["value"],
+            color="0.75",
+            alpha=0.35,
+            linewidth=0.6,
+            zorder=1,
+        )
+    early_s = summ[
+        (summ["maze_name"] == "maze2")
+        & (summ["maze_day"] == 1)
+        & (summ["trial_number"] <= 15)
+    ].sort_values("trial_number")
+    early_inset.plot(
+        early_s["trial_number"],
+        early_s["mean"],
+        color=MAZE_PALETTE["maze2"],
+        linewidth=1.5,
+        zorder=3,
+    )
+    early_inset.fill_between(
+        early_s["trial_number"],
+        early_s["ci_low"],
+        early_s["ci_high"],
+        color=MAZE_PALETTE["maze2"],
+        alpha=0.2,
+        linewidth=0,
+        zorder=2,
+    )
+    early_inset_top = max(float(early_f["value"].max()), float(early_s["ci_high"].max()))
+    early_inset.set_ylim(0, 1.08 * early_inset_top)
+    early_inset.set_xlim(0, 15)
+    early_inset.set_xticks([0, 5, 10, 15])
+    early_inset.yaxis.set_major_locator(MaxNLocator(nbins=3, integer=True))
+    early_inset.tick_params(labelsize=18)
+    sns.despine(ax=early_inset)
+
     _save(fig, out_dir, "figS5_within_day_excess_steps")
 
 
