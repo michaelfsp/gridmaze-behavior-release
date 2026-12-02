@@ -2,8 +2,9 @@ cff-version: 1.2.0
 message: "If you use this dataset or analysis code, please cite the accompanying manuscript."
 title: "Flexible route planning and rapid structure learning by mice in complex environments (Data and Code Release)"
 version: "1.0.0"
-date-released: "2026-11-26"
+date-released: "2026-12-02"
 license: "GPL-3.0"
+repository-code: "https://github.com/michaelfsp/gridmaze-behavior-release"
 authors:
   - family-names: "Pereira"
     given-names: "Michael"
@@ -22,3 +23,21 @@ authors:
     given-names: "Thomas"
     email: "thomas.akam@psy.ox.ac.uk"
     affiliation: "Champalimaud Foundation, Lisbon, Portugal; Department of Experimental Psychology, University of Oxford, Oxford, UK; Sainsbury Wellcome Centre, University College London, London, UK"
+references:
+  - type: dataset
+    title: 'Behavioral and maze-optimisation dataset for "Flexible route planning and rapid structure learning by mice in complex environments"'
+    version: "1.0.0"
+    doi: "10.5281/zenodo.24752098"
+    url: "https://doi.org/10.5281/zenodo.24752098"
+    license: "CC-BY-4.0"
+    authors:
+      - family-names: "Pereira"
+        given-names: "Michael"
+      - family-names: "Godinho"
+        given-names: "Beatriz S."
+      - family-names: "Machens"
+        given-names: "Christian K."
+      - family-names: "Costa"
+        given-names: "Rui M."
+      - family-names: "Akam"
+        given-names: "Thomas"

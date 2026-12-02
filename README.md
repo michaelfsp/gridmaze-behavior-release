@@ -5,8 +5,9 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 > **Flexible route planning and rapid structure learning by mice in complex environments**
 > Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
 
-## Companion Repositories
+## Companion Repositories and Data Archive
 
+- **Curated FAIR dataset (Zenodo, CC BY 4.0)**: <https://doi.org/10.5281/zenodo.24752098>
 - **Maze graph & analysis library (`mazex`)**: <https://github.com/michaelfsp/mazeX> (pinned to tag `v1.0.0-gridmaze`)
 - **Hierarchical Bayesian Inference library (`pycbm`)**: <https://github.com/michaelfsp/pycbm> (pinned to tag `v1.0.0-gridmaze`)
 - **Grid-maze open-source hardware designs**: <https://github.com/pyControl/hardware/tree/master/GridMaze>
@@ -42,7 +43,7 @@ python scripts/reproduce_all.py --mode fast
 python scripts/verify_parity.py
 ```
 
-If you downloaded the `data/` archive separately (e.g., from Zenodo), set `GRIDMAZE_DATA_DIR=/path/to/data` before running any script.
+If you downloaded the `data/` archive separately from Zenodo (<https://doi.org/10.5281/zenodo.24752098>), unpack `gridmaze-behavior-dataset-v1.0.0.tar.gz` and set `GRIDMAZE_DATA_DIR=/path/to/unpacked/data` before running any script.
 
 ## Reproduction Modes
 
