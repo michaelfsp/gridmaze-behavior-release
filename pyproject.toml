@@ -47,7 +47,7 @@ dependencies = [
     "tqdm",
     # External manuscript packages pinned to immutable tags for long-term reproducibility.
     "mazex @ git+https://github.com/michaelfsp/mazeX.git@v1.0.0-gridmaze",
-    "pycbm @ git+https://github.com/michaelfsp/pycbm.git@v1.0.0-gridmaze",
+    "pycbm @ git+https://github.com/michaelfsp/pycbm.git@v1.0.1-gridmaze",
 ]
 
 [project.optional-dependencies]

@@ -287,7 +287,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.2-pyh5ded981_0.conda
       - pypi: ./
       - pypi: git+https://github.com/michaelfsp/mazeX.git?rev=v1.0.0-gridmaze#91ddcfd1c6254d3f6c08916e8e0fe9e78dbfe33f
-      - pypi: git+https://github.com/michaelfsp/pycbm.git?rev=v1.0.0-gridmaze#c00c5532f15bf3526e99c2b5573dbc78b2612bd7
+      - pypi: git+https://github.com/michaelfsp/pycbm.git?rev=v1.0.1-gridmaze#aef94f5a9943b31ae841a0ea025364ec469443a0
       - pypi: https://files.pythonhosted.org/packages/b9/ae/2a2458fa387771498498222d65d679ab2076f0838e5a9e0d9a2966bd4f0d/svgpath2mpl-0.2.1-py2.py3-none-any.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -4611,7 +4611,7 @@ packages:
   - tabulate>=0.9
   - tqdm
   - mazex @ git+https://github.com/michaelfsp/mazeX.git@v1.0.0-gridmaze
-  - pycbm @ git+https://github.com/michaelfsp/pycbm.git@v1.0.0-gridmaze
+  - pycbm @ git+https://github.com/michaelfsp/pycbm.git@v1.0.1-gridmaze
   - pytest>=8.0 ; extra == 'dev'
   requires_python: '>=3.11,<3.12'
 - pypi: git+https://github.com/michaelfsp/mazeX.git?rev=v1.0.0-gridmaze#91ddcfd1c6254d3f6c08916e8e0fe9e78dbfe33f
@@ -4634,9 +4634,9 @@ packages:
   - svgpath2mpl<1
   - tqdm
   requires_python: '>=3.10'
-- pypi: git+https://github.com/michaelfsp/pycbm.git?rev=v1.0.0-gridmaze#c00c5532f15bf3526e99c2b5573dbc78b2612bd7
+- pypi: git+https://github.com/michaelfsp/pycbm.git?rev=v1.0.1-gridmaze#aef94f5a9943b31ae841a0ea025364ec469443a0
   name: pycbm
-  version: 1.0.0
+  version: 1.0.1
   requires_dist:
   - fides
   - jax==0.4.28

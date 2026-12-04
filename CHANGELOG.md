@@ -10,5 +10,13 @@ winning model, and significance tests as v1.0.0. The figure outputs
 retain the name `fig5b_hbi_winning_parameters`. See the
 [reproduction guide](REPRODUCIBILITY.md#figure-5b-group-mean-posteriors-and-individual-weights).
 
-This code release uses [dataset v1.0.0](https://doi.org/10.5281/zenodo.24752098)
-and the original companion library pins.
+Stage-1 HBI refitting (`--refit-hbi`) now pins `pycbm` to `v1.0.1-gridmaze` and
+configures separate SciPy `L-BFGS-B` tolerances (`ftol=1e-12`, `gtol=1e-4`) in
+`src/gridmaze_release/modeling.py`. This eliminates the 16 warm-start
+line-search exits seen under `v1.0.0-gridmaze` (`tol=1e-12`) while reproducing
+Table S1 exactly and matching the archived Model 6 group means within
+$3.4 \times 10^{-13}$ ($\text{PXP} = 0.989177$).
+
+This code release uses [dataset v1.0.0](https://doi.org/10.5281/zenodo.24752098),
+keeps `mazex` pinned to `v1.0.0-gridmaze`, and updates `pycbm` to
+`v1.0.1-gridmaze`.

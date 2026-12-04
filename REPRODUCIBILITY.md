@@ -4,7 +4,7 @@
 
 Both `mazex` (<https://github.com/michaelfsp/mazeX>) and `pycbm` (<https://github.com/michaelfsp/pycbm>) are active research libraries that may continue to evolve after publication. To guarantee that the manuscript analyses remain reproducible regardless of future library refactoring:
 
-1. `pyproject.toml` and `pixi.toml` pin both libraries to immutable release tags (`v1.0.0-gridmaze`) rather than floating branches (`main`/`master`).
+1. `pyproject.toml` and `pixi.toml` pin both libraries to immutable release tags (`mazex@v1.0.0-gridmaze` and `pycbm@v1.0.1-gridmaze`) rather than floating branches (`main`/`master`).
 2. `pixi.lock` pins exact resolved package versions for reproducible installation via `pixi install --frozen`.
 3. `data/CHECKSUMS.sha256` records SHA-256 digests for all published datasets and derived caches.
 4. `scripts/verify_parity.py` checks every regenerated statistical table, JSON summary, and LaTeX macro against the published manuscript outputs.
@@ -40,6 +40,12 @@ external viewer, install the bundled Open Sans face as well.
 ### Note on Figure 5c Posterior Predictive Resimulation
 
 In `--mode fast`, Figure 5c loads the archived 1,000-draw × 8-subject posterior-predictive excess-step trajectories (`data/derived/posterior_predictive/subject_draw_excess_steps.csv.gz`), reproducing the exact curves and 95% predictive intervals in the manuscript. When running `--resimulate-posterior`, a Numba-accelerated kernel resimulates all 1,000 × 8 uncapped trajectories from the fitted winning model (accumulating experience per maze with canonical Maze B and matching the archived parameter draws and seeds); minor differences in graph neighbor-iteration ordering between the JSON graph reconstruction and the original in-memory NetworkX graphs can shift individual trajectory realizations on non-`fully` mazes by tiny Monte Carlo sampling noise (~0.01 excess steps across 1,000 replicates) while reproducing the same group curves and 95% intervals.
+
+### Note on Stage-1 HBI Optimizer Tolerances (`--refit-hbi`)
+
+In v1.0.0 (`pycbm@v1.0.0-gridmaze` with `tol=1e-12`), running `--refit-hbi` printed `1 / 2 initializations failed.` 16 times during HBI iterations because SciPy `L-BFGS-B` applied `tol=1e-12` to both `ftol` and `gtol`, causing warm starts (the previous subject estimate, tried second) to stall at step 0 where the remaining objective reduction was below one float64 increment at the ~25,000 objective scale. Even in v1.0.0, tracing the audited fit confirmed that the alternate start (the group-prior mean, tried first) passed all gradient and Hessian checks in all 16 affected updates and all 448 HBI updates completed with zero prior substitutions.
+
+In v1.0.1, `pycbm` is updated to `v1.0.1-gridmaze` and `src/gridmaze_release/modeling.py` sets separate tolerances (`ftol=1e-12`, `gtol=1e-4`), eliminating all failed starts (0 / 1,400 failed starts across Laplace, HBI, and null HBI; zero prior substitutions) while reproducing Table S1 exactly (Model 6 group means within $3.4 \times 10^{-13}$, $\text{PXP} = 0.989177$).
 
 ## Expected Runtimes (CPU-only, 8 cores)
 

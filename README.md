@@ -5,13 +5,13 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 > **Flexible route planning and rapid structure learning by mice in complex environments**
 > Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
 
-Code version **v1.0.1** reproduces the revised manuscript Figure 5b from the archived Stage-1 HBI fit. See the [changelog](CHANGELOG.md).
+Code version **v1.0.1** reproduces the revised manuscript Figure 5b from the archived Stage-1 HBI fit and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
 
 ## Companion Repositories and Data Archive
 
 - **Curated FAIR dataset (Zenodo, CC BY 4.0)**: <https://doi.org/10.5281/zenodo.24752098>
 - **Maze graph & analysis library (`mazex`)**: <https://github.com/michaelfsp/mazeX> (pinned to tag `v1.0.0-gridmaze`)
-- **Hierarchical Bayesian Inference library (`pycbm`)**: <https://github.com/michaelfsp/pycbm> (pinned to tag `v1.0.0-gridmaze`)
+- **Hierarchical Bayesian Inference library (`pycbm`)**: <https://github.com/michaelfsp/pycbm> (pinned to tag `v1.0.1-gridmaze`)
 - **Grid-maze open-source hardware designs**: <https://github.com/pyControl/hardware/tree/master/GridMaze>
 
 ## Repository Layout
