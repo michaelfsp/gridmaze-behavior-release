@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import warnings
+from math import ceil, floor
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import pycbm
 import seaborn as sns
+from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon
 from matplotlib.ticker import MaxNLocator
@@ -21,7 +22,6 @@ from .modeling import (
     FEATURE_DISPLAY_LABELS,
     STAGE1_SUBSETS,
     load_or_fit_stage1_hbi,
-    model_shortname,
 )
 from .optimization import (
     plot_gp_path_efficiency_row,
@@ -33,12 +33,20 @@ from .simulation import load_or_run_posterior_predictive
 from .stats import build_exp2_within_day_trials
 
 
-def _save(fig: plt.Figure, out_dir: Path, stem: str, dpi: int = 300) -> list[Path]:
+def _save(
+    fig: plt.Figure,
+    out_dir: Path,
+    stem: str,
+    dpi: int = 300,
+    *,
+    bbox_inches: str | None = "tight",
+    transparent: bool = False,
+) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     saved = []
     for ext in ("svg", "png"):
         path = out_dir / f"{stem}.{ext}"
-        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+        fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches, transparent=transparent)
         saved.append(path)
     plt.close(fig)
     return saved
@@ -316,6 +324,65 @@ def plot_strategy_index_panels(
     _save(fig, out_dir, "fig4d_exp2_strategy_indices")
 
 
+def plot_hbi_parameters(cbm: dict, hbi_df: pd.DataFrame, out_dir: Path) -> None:
+    """Figure 5b: Marginal group-mean posteriors and each mouse's fitted weights."""
+    winner = int(hbi_df["winning_model_index"].iloc[0]) - 1
+    labels = [FEATURE_DISPLAY_LABELS[p] for p in STAGE1_SUBSETS[winner]]
+    means = hbi_df["group_mean"].to_numpy(dtype=float)
+    errors = hbi_df["hierarchical_errorbar"].to_numpy(dtype=float)
+    subject_means = np.asarray(cbm["output"]["parameters"][winner])
+    posterior = stats.t(df=cbm["math"]["qmutau"][winner]["nk"], loc=means, scale=errors)
+    # Show the central 99.8% of each marginal density at the same peak height.
+    low, high = posterior.interval(0.998)
+    weights = np.linspace(low, high, 300)
+    densities = posterior.pdf(weights)
+    heights = 0.33 * densities / densities.max(axis=0)
+    x_min = min(0.0, low.min(), subject_means.min()) - 0.05
+    x_max = max(0.0, high.max(), subject_means.max()) + 0.05
+    rows = np.arange(len(labels) - 1, -1, -1)
+    thresholds = ((1e-4, "****"), (1e-3, "***"), (1e-2, "**"), (0.05, "*"))
+    beta_font = Path(__file__).with_name("fonts") / "OpenSans-SemiboldItalic.ttf"
+
+    with plt.rc_context({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arimo", "Arial", "Liberation Sans", "DejaVu Sans"],
+        "font.size": 11,
+        "mathtext.fontset": "custom",
+        "mathtext.bfit": FontProperties(fname=beta_font).get_fontconfig_pattern(),
+        "svg.fonttype": "none",
+    }):
+        # Preserve the physical canvas used to place the panel in Figure 5.
+        fig, ax = plt.subplots(figsize=(477.887 / 96, 252.1542 / 96))
+        fig.subplots_adjust(left=0.28, right=0.912, bottom=0.18, top=0.955)
+        for row, x, height in zip(rows, weights.T, heights.T, strict=True):
+            ax.fill_between(x, row, row + height, color="#4c72b0", alpha=0.30, linewidth=0.6)
+        ax.hlines(rows, means - errors, means + errors, color="#264d73", linewidth=1.71, zorder=4)
+        ax.scatter(means, rows, color="#222222", s=6.4125**2, linewidths=0, zorder=5)
+
+        tick_rows = np.repeat(rows - 0.19, subject_means.shape[1])
+        ax.vlines(
+            subject_means.ravel(), tick_rows - 0.055, tick_rows + 0.055,
+            color="#b65324", linewidth=0.7125, alpha=0.8, zorder=5,
+        )
+        for row, p in zip(rows, hbi_df["p"], strict=True):
+            label = next((stars for cutoff, stars in thresholds if p < cutoff), "ns")
+            ax.text(
+                1.018, row, label, transform=ax.get_yaxis_transform(),
+                va="center", ha="left", fontweight="bold", clip_on=False,
+            )
+
+        ax.set(xlabel="Component weight", xlim=(x_min, x_max), ylim=(-0.43, rows[0] + 0.44))
+        ax.set_xticks(range(ceil(x_min), floor(x_max) + 1))
+        ax.set_yticks(rows, labels)
+        ax.tick_params(axis="both", pad=4)
+        ax.tick_params(axis="y", length=0)
+        ax.spines[["left", "right", "top"]].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="0.88")
+        ax.axvline(0, color="0.5", linewidth=0.51, zorder=1)
+        _save(fig, out_dir, "fig5b_hbi_winning_parameters", bbox_inches=None, transparent=True)
+
+
 def plot_model_panels(
     study: LoadedStudyData,
     stats_dict: dict,
@@ -325,32 +392,8 @@ def plot_model_panels(
 ) -> None:
     """Figures 5b & 5c: Winning HBI group parameters and posterior predictive excess steps."""
     hbi_dir = (out_dir.parent / "stats/hbi_stage1") if refit_hbi else None
-    cbm, hbi_path = load_or_fit_stage1_hbi(study, task_dir=hbi_dir, refit=False)
-    hbi_df = stats_dict["hbi_params"]
-    winner = int(hbi_df["winning_model_index"].iloc[0]) - 1
-    param_names = STAGE1_SUBSETS[winner]
-    display_names = [FEATURE_DISPLAY_LABELS.get(p, p) for p in param_names]
-
-    # Fig 5b: Winning model group parameters
-    means = hbi_df["group_mean"].to_numpy(dtype=float)
-    errs = hbi_df["hierarchical_errorbar"].to_numpy(dtype=float)
-    pvals = hbi_df["p"].to_numpy(dtype=float)
-    fig, ax = plt.subplots(figsize=(7.5, 3.8))
-    x = np.arange(len(means))
-    ax.bar(x, means, yerr=errs, color="#4c72b0", alpha=0.85, capsize=4, edgecolor="black", linewidth=0.7)
-    ax.axhline(0, color="0.3", linewidth=0.9)
-    top = np.max(means + errs)
-    for i, p in enumerate(pvals):
-        sig = "****" if p < 1e-4 else "***" if p < 1e-3 else "**" if p < 1e-2 else "*" if p < 0.05 else "ns"
-        ax.text(i, top * 1.07, sig, ha="center", va="bottom", fontsize=10, fontweight="bold")
-    ax.set_ylim(min(0, float(np.min(means - errs)) * 1.2), top * 1.22)
-    ax.set_xticks(x)
-    ax.set_xticklabels(display_names, fontsize=9)
-    ax.set_ylabel("Group parameter estimate")
-    ax.grid(axis="y", alpha=0.3)
-    sns.despine(ax=ax)
-    fig.tight_layout()
-    _save(fig, out_dir, "fig5b_hbi_winning_parameters")
+    cbm, _ = load_or_fit_stage1_hbi(study, task_dir=hbi_dir, refit=False)
+    plot_hbi_parameters(cbm, stats_dict["hbi_params"], out_dir)
 
     # Fig 5c: Posterior predictive excess steps
     pp = load_or_run_posterior_predictive(

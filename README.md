@@ -5,6 +5,8 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 > **Flexible route planning and rapid structure learning by mice in complex environments**
 > Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
 
+Code version **v1.0.1** reproduces the revised manuscript Figure 5b from the archived Stage-1 HBI fit. See the [changelog](CHANGELOG.md).
+
 ## Companion Repositories and Data Archive
 
 - **Curated FAIR dataset (Zenodo, CC BY 4.0)**: <https://doi.org/10.5281/zenodo.24752098>
@@ -59,7 +61,8 @@ See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping an
 | Figure 2a–d (Pilot experiment) | `outputs/figures/fig2a_exp1_trial_counts.*`, `fig2b_exp1_excess_steps.*`, `fig2c_exp1_optimal_choice_rate.*`, `fig2d_exp1_strategy_indices.*` |
 | Figure 3a–c (Maze optimisation) | `outputs/figures/fig3a_maze_search_pointcloud.*`, `fig3b_maze_layouts_centrality.*`, `fig3c_gp_path_efficiency_row.*` |
 | Figure 4a–d (Main experiment) | `outputs/figures/fig4a_exp2_trial_counts.*`, `fig4b_exp2_excess_steps.*`, `fig4c_exp2_optimal_choice_rate.*`, `fig4d_exp2_strategy_indices.*` |
-| Figure 5b–c (Choice model & posterior predictive) | `outputs/figures/fig5b_hbi_winning_parameters.*`, `fig5c_posterior_predictive_excess_steps.*` |
+| Figure 5b (Group-mean posteriors and individual weights) | `outputs/figures/fig5b_hbi_winning_parameters.*` |
+| Figure 5c (Posterior predictive learning curves) | `outputs/figures/fig5c_posterior_predictive_excess_steps.*` |
 | Figure S1 (Pretraining) | `outputs/figures/figS1_pretraining.*` |
 | Figure S2 (Top informative mazes) | `outputs/figures/figS2_top_informative_mazes.*` |
 | Figure S3 (Egocentric turning / U-turns) | `outputs/figures/figS3_egocentric_polar_summary.*` |
@@ -74,3 +77,4 @@ See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping an
 
 - **Code** (`src/`, `scripts/`, `tests/`): [GNU General Public License v3.0 (GPL-3.0)](LICENSE) (matching the external companion dependencies `mazex` and `pycbm`).
 - **Data** (`data/`): [CC-BY-4.0](DATA_LICENSE).
+- Figure 5b bundles Open Sans Semibold Italic under the Apache 2.0 license. [Font license](src/gridmaze_release/fonts/OpenSans-LICENSE.txt)

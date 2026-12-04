@@ -7,4 +7,4 @@ Pereira, Godinho, Machens, Costa, & Akam:
 from .paths import data_dir, derived_dir, output_dir, repo_root
 
 __all__ = ["data_dir", "derived_dir", "output_dir", "repo_root"]
-__version__ = "1.0.0"
+__version__ = "1.0.1"

@@ -73,12 +73,12 @@ STAGE1_FEATURE_ORDER = [
 ]
 
 FEATURE_DISPLAY_LABELS = {
-    "antibackward": "Anti-backward",
-    "maze_step_log_count*antibackward": "Anti-backward x\nexperience",
-    "euclidean": "Vector",
-    "maze_step_log_count*euclidean": "Vector x\nexperience",
-    "optimal": "Structure",
-    "maze_step_log_count*optimal": "Structure x\nexperience",
+    "antibackward": r"Anti-backward ($\mathbfit{\beta_b}$)",
+    "maze_step_log_count*antibackward": "Anti-backward ×\n" r"experience ($\mathbfit{\beta_{be}}$)",
+    "euclidean": r"Vector ($\mathbfit{\beta_v}$)",
+    "maze_step_log_count*euclidean": "Vector ×\n" r"experience ($\mathbfit{\beta_{ve}}$)",
+    "optimal": r"Structure ($\mathbfit{\beta_s}$)",
+    "maze_step_log_count*optimal": "Structure ×\n" r"experience ($\mathbfit{\beta_{se}}$)",
 }
 
 DEFAULT_OPTCONFIG = {

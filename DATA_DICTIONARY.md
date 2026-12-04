@@ -74,7 +74,7 @@ All **170,000** connected 6×6 random maze layouts sampled across 17 edge counts
 Precomputed expensive intermediate outputs used by `--mode fast` (every artifact can be regenerated from scratch via `--mode full`):
 
 - `gp_path_efficiency_surfaces.npz` + `gp_path_efficiency_meta.json` — Figure 3c GP path-efficiency grids (`120 × 120` per maze).
-- `hbi_stage1/` — Stage-1 7-model Laplace and HBI fits (Table S1, Figure 5b).
+- `hbi_stage1/` — Stage-1 7-model Laplace and HBI fits (Table S1, Figure 5b). The winning model's stored group and subject posteriors supply the revised panel in code v1.0.1. See the [Figure 5b reproduction guide](REPRODUCIBILITY.md#figure-5b-group-mean-posteriors-and-individual-weights).
 - `posterior_predictive/` — 1,000-draw × 8-subject uncapped posterior-predictive excess-step trajectories on canonical Maze B (Figure 5c).
 - `strategy_indices/` — Settings, reference session totals, and 200-weight × 5,000-session full-plane 95% KDE contour geometry (Figures 2d, 4d).
 - `reference_manuscript_stats/` — Published manuscript CSV tables and LaTeX macro files checked by `scripts/verify_parity.py`.

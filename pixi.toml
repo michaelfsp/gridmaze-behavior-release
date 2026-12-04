@@ -1,6 +1,6 @@
 [workspace]
 name = "gridmaze-behavior-release"
-version = "1.0.0"
+version = "1.0.1"
 description = "Portable analysis environment for the Grid-maze eLife manuscript"
 authors = ["Michael Pereira <michael.pereira@neuro.fchampalimaud.org>"]
 channels = ["nodefaults", "conda-forge", "pdfo"]

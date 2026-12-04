@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gridmaze-behavior-release"
-version = "1.0.0"
+version = "1.0.1"
 description = "Public data and reproducible analysis code for 'Flexible route planning and rapid structure learning by mice in complex environments'"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -55,3 +55,6 @@ dev = ["pytest>=8.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+gridmaze_release = ["fonts/OpenSans-SemiboldItalic.ttf", "fonts/OpenSans-LICENSE.txt"]
