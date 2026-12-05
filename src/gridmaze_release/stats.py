@@ -745,6 +745,7 @@ def compute_all_manuscript_stats(
         "last_day_index_tests": last_day_index_tests,
         "model_comparison": model_comp,
         "hbi_params": hbi_params,
+        "hbi_cbm": cbm,
         "pretraining_first_last": pretraining_fl,
         "within_day_slopes": slopes_df,
         "within_day_tests": slope_tests,

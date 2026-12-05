@@ -90,3 +90,30 @@ def test_posterior_predictive_archive_has_1000_replicates():
     excess = pd.read_csv(pp_dir / "subject_draw_excess_steps.csv.gz")
     sim = excess[excess["source"] == "posterior_predictive"]
     assert sim["draw_id"].nunique() == 1000
+
+
+def test_hbi_joint_directional_posteriors_reproduce_table_s4():
+    import pickle
+    from pathlib import Path
+
+    from gridmaze_release.modeling import (
+        HBI_NAME,
+        summarize_hbi_joint_directional_posteriors,
+    )
+
+    main_path = data_dir() / "derived/hbi_stage1" / f"hbi__{HBI_NAME}"
+    with main_path.open("rb") as stream:
+        main_fit = pickle.load(stream)
+    pilot_ref = json.loads(
+        (Path(__file__).resolve().parents[1] / "src/gridmaze_release/pilot_hbi_reference.json").read_text()
+    )
+    df, rows = summarize_hbi_joint_directional_posteriors(main_fit, pilot_ref["fit"])
+    assert len(df) == 7
+    assert np.allclose(df["p_both"], df["p_main"] * df["p_pilot"])
+    assert np.allclose(df["tail_prob_both"], 1.0 - df["p_both"])
+    assert df["marker"].tolist() == ["****", "**", "ns", "****", "***", "***", "*"]
+    ref_rows = (
+        Path(__file__).resolve().parents[1]
+        / "scripts/reference_manuscript_stats/hbi_joint_directional_posteriors_rows.tex"
+    ).read_text()
+    assert rows == ref_rows

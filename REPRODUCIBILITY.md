@@ -58,6 +58,28 @@ protected exceedance probabilities and the group means within
 $3.44 \times 10^{-8}$. The portable initialization check also reproduced
 the Model 4 solution and the 6.55 log-unit difference.
 
+### Joint Directional Posterior Probabilities Across Cohorts (Table S4)
+
+`summarize_hbi_joint_directional_posteriors` in
+[`src/gridmaze_release/modeling.py`](src/gridmaze_release/modeling.py) (called
+via `reproduce_hbi_joint_directional_posteriors` in
+[`scripts/reproduce_all.py`](scripts/reproduce_all.py)) synthesises the
+independent main-experiment and pilot-experiment Model 6 HBI posteriors without
+pooling the two cohorts into a single group distribution. For each cohort
+$c \in \{\mathrm{main}, \mathrm{pilot}\}$, it evaluates directional posterior
+probabilities $P(\mu_{c,d} > 0 \mid D_c)$ from the marginal Student-$t$
+group-mean posteriors (`nk = 9`, location `a`, scale `he`) and evaluates the
+within-cohort pairwise contrasts (`Structure > Vector` and
+`Structure × experience > Vector × experience`) via deterministic
+one-dimensional numerical quadrature (`scipy.integrate.quad`, absolute error
+$< 10^{-9}$) under HBI's factorised group posterior. Joint directional posterior
+probabilities are computed as $P_{\mathrm{both}} = P_{\mathrm{main}} \times P_{\mathrm{pilot}}$,
+with summary markers assigned from the one-sided posterior tail probability
+$1 - P_{\mathrm{both}}$ using the Figure 5b threshold ladder. Both fast mode
+and `--refit-hbi` / full mode export `outputs/stats/hbi_joint_directional_posteriors.csv`
+and `outputs/stats/hbi_joint_directional_posteriors_rows.tex`, which are verified
+by `scripts/verify_parity.py`.
+
 ### Note on Figure 5c Posterior Predictive Resimulation
 
 In `--mode fast`, Figure 5c loads the archived 1,000-draw × 8-subject posterior-predictive excess-step trajectories (`data/derived/posterior_predictive/subject_draw_excess_steps.csv.gz`), reproducing the exact curves and 95% predictive intervals in the manuscript. When running `--resimulate-posterior`, a Numba-accelerated kernel resimulates all 1,000 × 8 uncapped trajectories from the fitted winning model (accumulating experience per maze with canonical Maze B and matching the archived parameter draws and seeds); minor differences in graph neighbor-iteration ordering between the JSON graph reconstruction and the original in-memory NetworkX graphs can shift individual trajectory realizations on non-`fully` mazes by tiny Monte Carlo sampling noise (~0.01 excess steps across 1,000 replicates) while reproducing the same group curves and 95% intervals.

@@ -23,6 +23,14 @@ The experience subscripts match the tables. Orange identifies the main
 experiment in Figure 5b, and teal identifies the pilot in Figure S6.
 Full mode can refit the pilot data from the same published dataset.
 
+Joint directional posterior probabilities across cohorts for Model 6 (Table S4)
+are computed from the separate main and pilot marginal Student-$t$ group-mean
+posteriors via `summarize_hbi_joint_directional_posteriors` in
+`src/gridmaze_release/modeling.py` and exported by `scripts/reproduce_all.py`
+to `outputs/stats/hbi_joint_directional_posteriors.csv` and
+`outputs/stats/hbi_joint_directional_posteriors_rows.tex`, with automated
+parity checks in `scripts/verify_parity.py`.
+
 This code release uses [dataset v1.0.0](https://doi.org/10.5281/zenodo.24752098),
 keeps `mazex` pinned to `v1.0.0-gridmaze`, and updates `pycbm` to
 `v1.0.1-gridmaze`.
