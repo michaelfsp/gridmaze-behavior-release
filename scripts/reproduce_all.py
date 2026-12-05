@@ -7,10 +7,28 @@ import argparse
 import time
 from pathlib import Path
 
-from gridmaze_release.data import load_study_data
+from gridmaze_release.data import LoadedStudyData, load_study_data
+from gridmaze_release.modeling import load_or_fit_pilot_stage1_hbi, summarize_stage1_hbi
 from gridmaze_release.paths import output_dir
-from gridmaze_release.plotting import generate_all_figures
+from gridmaze_release.plotting import generate_all_figures, plot_hbi_parameters
 from gridmaze_release.stats import compute_all_manuscript_stats
+
+
+def reproduce_pilot_hbi(
+    study: LoadedStudyData,
+    stats_out: Path,
+    figs_out: Path | None,
+    *,
+    refit: bool = False,
+) -> None:
+    fit = load_or_fit_pilot_stage1_hbi(study, stats_out / "hbi_stage1_pilot", refit=refit)
+    comparison, params, rows = summarize_stage1_hbi(fit)
+    stats_out.mkdir(parents=True, exist_ok=True)
+    comparison.to_csv(stats_out / "model_comparison_pilot.csv", index=False)
+    params.to_csv(stats_out / "hbi_pilot_parameter_tests.csv", index=False)
+    (stats_out / "model_comparison_pilot_rows.tex").write_text(rows + r"\hline" + "\n")
+    if figs_out is not None:
+        plot_hbi_parameters(fit, params, figs_out, pilot=True)
 
 
 def main() -> None:
@@ -25,7 +43,8 @@ def main() -> None:
             "'full' recomputes all expensive fits and Monte Carlo simulations from scratch."
         ),
     )
-    parser.add_argument("--refit-hbi", action="store_true", help="Refit all 7 Stage-1 HBI models from scratch.")
+    parser.add_argument("--refit-hbi", action="store_true",
+                        help="Refit the seven HBI models for both the main and pilot analyses.")
     parser.add_argument("--recompute-gp", action="store_true", help="Recompute Fig 3c Markov GP surfaces from scratch.")
     parser.add_argument("--resimulate-indices", action="store_true", help="Resimulate Fig 2d/4d 200x5000 index contours.")
     parser.add_argument("--resimulate-posterior", action="store_true", help="Resimulate Fig 5c posterior predictive trajectories.")
@@ -54,6 +73,7 @@ def main() -> None:
     t1 = time.perf_counter()
     print(f"Computing manuscript statistics (refit_hbi={refit_hbi}) ...", flush=True)
     stats_dict = compute_all_manuscript_stats(study, stats_out, refit_hbi=refit_hbi)
+    reproduce_pilot_hbi(study, stats_out, None if args.skip_figures else figs_out, refit=refit_hbi)
     print(f"  Wrote statistics & LaTeX macros to {stats_out} in {time.perf_counter() - t1:.1f}s", flush=True)
 
     if not args.skip_figures:

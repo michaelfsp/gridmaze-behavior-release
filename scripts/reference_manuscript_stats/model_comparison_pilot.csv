@@ -1,0 +1,8 @@
+model,model_name,model_frequency,exceedance_probability,protected_exceedance_probability
+1,AB+Euc+Op,6.669582102243971e-85,0.001804,0.001765
+2,AB+Euc+mslc*Euc+Op,3.149731330547979e-84,0.001849,0.001779
+3,AB+Euc+mslc*AB+mslc*Euc+Op,1.233065343779727e-84,0.001864,0.001827
+4,AB+Euc+mslc*Op+Op,7.096167145866871e-84,0.001812,0.00181
+5,AB+Euc+mslc*AB+mslc*Op+Op,2.6057730699955003e-84,0.001873,0.001823
+6,AB+Euc+mslc*Euc+mslc*Op+Op,1.0,0.988929,0.989177
+7,AB+Euc+mslc*AB+mslc*Euc+mslc*Op+Op,1.3925193279646612e-84,0.001869,0.001819

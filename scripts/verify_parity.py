@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify data SHA-256 checksums and exact numerical parity with published manuscript stats."""
+"""Verify data SHA-256 checksums and parity with published manuscript results."""
 
 from __future__ import annotations
 
@@ -37,9 +37,17 @@ def parse_latex_macros(text: str) -> dict[str, str]:
     return dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", text))
 
 
-def verify_csv_parity(generated: Path, reference: Path, atol: float = 1e-10) -> None:
+def verify_csv_parity(
+    generated: Path,
+    reference: Path,
+    atol: float = 1e-10,
+    *,
+    column_atol: dict[str, float] | None = None,
+) -> None:
     df_gen = pd.read_csv(generated)
     df_ref = pd.read_csv(reference)
+    if column_atol is None:
+        column_atol = {}
     assert list(df_gen.columns) == list(df_ref.columns), (
         f"Column mismatch in {generated.name}: {list(df_gen.columns)} vs {list(df_ref.columns)}"
     )
@@ -51,7 +59,7 @@ def verify_csv_parity(generated: Path, reference: Path, atol: float = 1e-10) -> 
             np.testing.assert_allclose(
                 df_gen[col].to_numpy(dtype=float),
                 df_ref[col].to_numpy(dtype=float),
-                atol=atol,
+                atol=column_atol.get(col, atol),
                 rtol=1e-9,
                 equal_nan=True,
                 err_msg=f"Numeric mismatch in {generated.name} column '{col}'",
@@ -60,6 +68,35 @@ def verify_csv_parity(generated: Path, reference: Path, atol: float = 1e-10) -> 
             assert df_gen[col].astype(str).tolist() == df_ref[col].astype(str).tolist(), (
                 f"String mismatch in {generated.name} column '{col}'"
             )
+
+
+def verify_pilot_hbi_parity(stats_dir: Path) -> None:
+    # These manuscript exports are bundled with the checker, so it also works
+    # when GRIDMAZE_DATA_DIR points to the original dataset archive.
+    reference_dir = Path(__file__).resolve().with_name("reference_manuscript_stats")
+    comparison = "model_comparison_pilot.csv"
+    verify_csv_parity(stats_dir / comparison, reference_dir / comparison)
+    print(f"  PASS CSV parity: {comparison}", flush=True)
+
+    parameters = "hbi_pilot_parameter_tests.csv"
+    verify_csv_parity(
+        stats_dir / parameters,
+        reference_dir / parameters,
+        # Allow numerical differences observed in the portable pilot refit.
+        column_atol={
+            "group_mean": 1e-7,
+            "hierarchical_errorbar": 5e-8,
+            "t": 2e-6,
+            "p": 1e-8,
+        },
+    )
+    print(f"  PASS CSV parity: {parameters}", flush=True)
+
+    rows = "model_comparison_pilot_rows.tex"
+    assert (stats_dir / rows).read_bytes() == (reference_dir / rows).read_bytes(), (
+        "Table S3 LaTeX rows mismatch"
+    )
+    print(f"  PASS Table S3 LaTeX parity: {rows}", flush=True)
 
 
 def main() -> None:
@@ -120,6 +157,7 @@ def main() -> None:
     assert gen_s1 == ref_s1, "Table S1 LaTeX rows mismatch"
     print("  PASS Table S1 LaTeX parity: model_comparison_stage1_rows.tex", flush=True)
 
+    verify_pilot_hbi_parity(stats_dir)
     print("ALL PARITY CHECKS PASSED!", flush=True)
 
 

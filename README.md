@@ -5,7 +5,7 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 > **Flexible route planning and rapid structure learning by mice in complex environments**
 > Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
 
-Code version **v1.0.1** reproduces the revised manuscript Figure 5b from the archived Stage-1 HBI fit and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
+Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pilot-only HBI sensitivity analysis (Figure S6 and Table S3), and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
 
 ## Companion Repositories and Data Archive
 
@@ -50,7 +50,7 @@ If you downloaded the `data/` archive separately from Zenodo (<https://doi.org/1
 ## Reproduction Modes
 
 - **Fast mode** (`python scripts/reproduce_all.py --mode fast`, ~1–2 minutes on a laptop CPU): recomputes all empirical behavioral summaries, dataset counts, repeated-measures ANOVAs, optimal-choice tests, empirical strategy indices, within-day local-linear curves and Holm-adjusted slope tests (Table S2), and renders all numerical figure panels using the bundled derived HBI fits, GP surfaces, posterior-predictive draws, and dense KDE contours.
-- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits (Table S1, Figure 5b), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
+- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits for the main and pilot analyses (Tables S1 and S3, Figures 5b and S6), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
 
 See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping and runtime notes.
 
@@ -67,8 +67,10 @@ See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping an
 | Figure S2 (Top informative mazes) | `outputs/figures/figS2_top_informative_mazes.*` |
 | Figure S3 (Egocentric turning / U-turns) | `outputs/figures/figS3_egocentric_polar_summary.*` |
 | Figure S5 (Within-day excess steps) | `outputs/figures/figS5_within_day_excess_steps.*` |
+| Figure S6 (Pilot-only HBI component weights) | `outputs/figures/figS6_hbi_pilot_parameters.*` |
 | Table S1 (Stage-1 HBI model comparison) | `outputs/stats/model_comparison_stage1.csv`, `model_comparison_stage1_rows.tex` |
 | Table S2 (Within-day slope tests) | `outputs/stats/exp2_within_day_raw_slopes_panel_tests.csv`, `exp2_within_day_raw_slopes_macros.tex` |
+| Table S3 (Pilot-only HBI model comparison) | `outputs/stats/model_comparison_pilot.csv`, `model_comparison_pilot_rows.tex` |
 | Inline Results statistics & ANOVAs | `outputs/stats/results_claim_stats.tex` and accompanying CSVs in `outputs/stats/` |
 
 *Note:* Apparatus photographs and schematic panels (Figure 1, Figure 5a, Figure S4) are static artwork in the manuscript repository. Published multi-panel composite figures (`pilot_exp.svg`, `optimisation.svg`, `main_exp.svg`, `model.svg`, `within-day.svg`) were assembled from the numerical panels generated here.

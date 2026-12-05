@@ -324,13 +324,20 @@ def plot_strategy_index_panels(
     _save(fig, out_dir, "fig4d_exp2_strategy_indices")
 
 
-def plot_hbi_parameters(cbm: dict, hbi_df: pd.DataFrame, out_dir: Path) -> None:
-    """Figure 5b: Marginal group-mean posteriors and each mouse's fitted weights."""
+def plot_hbi_parameters(
+    cbm: dict,
+    hbi_df: pd.DataFrame,
+    out_dir: Path,
+    *,
+    pilot: bool = False,
+) -> None:
+    """Plot marginal group-mean posteriors and each mouse's fitted weights."""
     winner = int(hbi_df["winning_model_index"].iloc[0]) - 1
     labels = [FEATURE_DISPLAY_LABELS[p] for p in STAGE1_SUBSETS[winner]]
     means = hbi_df["group_mean"].to_numpy(dtype=float)
     errors = hbi_df["hierarchical_errorbar"].to_numpy(dtype=float)
     subject_means = np.asarray(cbm["output"]["parameters"][winner])
+    tick_color = "#14776b" if pilot else "#b65324"
     posterior = stats.t(df=cbm["math"]["qmutau"][winner]["nk"], loc=means, scale=errors)
     # Show the central 99.8% of each marginal density at the same peak height.
     low, high = posterior.interval(0.998)
@@ -354,6 +361,17 @@ def plot_hbi_parameters(cbm: dict, hbi_df: pd.DataFrame, out_dir: Path) -> None:
         # Preserve the physical canvas used to place the panel in Figure 5.
         fig, ax = plt.subplots(figsize=(477.887 / 96, 252.1542 / 96))
         fig.subplots_adjust(left=0.28, right=0.912, bottom=0.18, top=0.955)
+        stem = "fig5b_hbi_winning_parameters"
+        if pilot:
+            fig.set_figheight(fig.get_figheight() + 0.39)
+            fig.subplots_adjust(bottom=0.157, top=0.831)
+            handle = Line2D(
+                [], [], color=tick_color, linestyle="none", marker="|", markersize=8,
+                markeredgewidth=1.2, alpha=0.8, label=f"Pilot ({subject_means.shape[1]} mice)",
+            )
+            fig.legend(handles=[handle], loc="upper center", bbox_to_anchor=(0.596, 0.99),
+                       frameon=False)
+            stem = "figS6_hbi_pilot_parameters"
         for row, x, height in zip(rows, weights.T, heights.T, strict=True):
             ax.fill_between(x, row, row + height, color="#4c72b0", alpha=0.30, linewidth=0.6)
         ax.hlines(rows, means - errors, means + errors, color="#264d73", linewidth=1.71, zorder=4)
@@ -362,7 +380,7 @@ def plot_hbi_parameters(cbm: dict, hbi_df: pd.DataFrame, out_dir: Path) -> None:
         tick_rows = np.repeat(rows - 0.19, subject_means.shape[1])
         ax.vlines(
             subject_means.ravel(), tick_rows - 0.055, tick_rows + 0.055,
-            color="#b65324", linewidth=0.7125, alpha=0.8, zorder=5,
+            color=tick_color, linewidth=0.7125, alpha=0.8, zorder=5,
         )
         for row, p in zip(rows, hbi_df["p"], strict=True):
             label = next((stars for cutoff, stars in thresholds if p < cutoff), "ns")
@@ -380,7 +398,7 @@ def plot_hbi_parameters(cbm: dict, hbi_df: pd.DataFrame, out_dir: Path) -> None:
         ax.set_axisbelow(True)
         ax.grid(axis="x", color="0.88")
         ax.axvline(0, color="0.5", linewidth=0.51, zorder=1)
-        _save(fig, out_dir, "fig5b_hbi_winning_parameters", bbox_inches=None, transparent=True)
+        _save(fig, out_dir, stem, bbox_inches=None, transparent=True)
 
 
 def plot_model_panels(

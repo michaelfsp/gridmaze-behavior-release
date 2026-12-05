@@ -25,7 +25,7 @@ Full mode uses the refit through the same plotting function.
 
 The archived winner (Model 6) was fitted to the eight mice in the main experiment.
 The y-axis labels pair each component name with its coefficient symbol
-($\beta_b$, $\beta_v$, $\beta_{ve}$, $\beta_s$, or $\beta_{se}$). The beta
+($\beta_b$, $\beta_v$, $\beta_{vx}$, $\beta_s$, or $\beta_{sx}$). The beta
 symbols and their subscripts use the bundled Open Sans Semibold Italic face.
 Each shaded curve shows the central 99.8% of a marginal Student's $t$ posterior
 for a group-mean component weight, scaled to a common display height.
@@ -36,6 +36,27 @@ the mean of one mouse's approximate posterior under the winning model.
 Significance symbols use the same HBI tests as the manuscript.
 Use Arimo to match the manuscript typography. To render the editable SVG in an
 external viewer, install the bundled Open Sans face as well.
+
+### Pilot-Only HBI Sensitivity Analysis (Figure S6 and Table S3)
+
+The pilot-only fit uses the same seven candidate models, feature scaling, and
+priors as the main analysis. Fast mode reads the packaged results for eight
+pilot mice at `src/gridmaze_release/pilot_hbi_reference.json`, which records
+the archive checksum and subject order. It writes the group and individual
+weights in `figS6_hbi_pilot_parameters` and exports the model comparison and
+LaTeX rows under `outputs/stats/`. Figure S6 labels the pilot mice with teal
+ticks. Table S3 follows Table S1's three-decimal display.
+
+The figure and table use `all_r_1` initialization, as in the main analysis.
+Full mode and `--refit-hbi` refit both the pilot and main data using this
+initialization and the optimizer tolerances described below.
+The reference records the separate `cluster_r` check, which converged to a
+Model 4 solution with a variational bound 6.55 log units below the primary
+Model 6 solution.
+From the published trajectories, the primary refit matched all seven
+protected exceedance probabilities and the group means within
+$3.44 \times 10^{-8}$. The portable initialization check also reproduced
+the Model 4 solution and the 6.55 log-unit difference.
 
 ### Note on Figure 5c Posterior Predictive Resimulation
 
@@ -55,6 +76,6 @@ In v1.0.1, `pycbm` is updated to `v1.0.1-gridmaze` and `src/gridmaze_release/mod
 | `pixi run reproduce-fast` | All empirical stats, ANOVAs, within-day slopes, and all numerical figures | ~2–3 min |
 | `pixi run verify-parity` | Full checksum + exact numerical parity audit | ~3 s |
 | `python scripts/reproduce_all.py --recompute-gp` | Recompute Figure 3c exact Markov-chain GP surfaces | ~2–4 min |
-| `python scripts/reproduce_all.py --refit-hbi` | Refit all 7 Stage-1 Laplace + HBI models from scratch | ~10–25 min |
+| `python scripts/reproduce_all.py --refit-hbi` | Refit both sets of seven Stage-1 Laplace and HBI models | Varies with CPU |
 | `python scripts/reproduce_all.py --resimulate-indices` | Re-run 200 × 5,000 Numba index simulations + KDE contours | ~3–6 min |
 | `python scripts/reproduce_all.py --resimulate-posterior` | Re-run 1,000 × 8 Numba uncapped posterior-predictive trajectories | ~1–2 min |

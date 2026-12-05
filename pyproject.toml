@@ -57,4 +57,4 @@ dev = ["pytest>=8.0"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-gridmaze_release = ["fonts/OpenSans-SemiboldItalic.ttf", "fonts/OpenSans-LICENSE.txt"]
+gridmaze_release = ["fonts/OpenSans-SemiboldItalic.ttf", "fonts/OpenSans-LICENSE.txt", "pilot_hbi_reference.json"]

@@ -17,6 +17,12 @@ line-search exits seen under `v1.0.0-gridmaze` (`tol=1e-12`) while reproducing
 Table S1 exactly and matching the archived Model 6 group means within
 $3.4 \times 10^{-13}$ ($\text{PXP} = 0.989177$).
 
+The pilot-only sensitivity analysis reproduces the component-weight plot in
+Figure S6 and the seven-model comparison in Table S3 from the bundled fit.
+The experience subscripts match the tables. Orange identifies the main
+experiment in Figure 5b, and teal identifies the pilot in Figure S6.
+Full mode can refit the pilot data from the same published dataset.
+
 This code release uses [dataset v1.0.0](https://doi.org/10.5281/zenodo.24752098),
 keeps `mazex` pinned to `v1.0.0-gridmaze`, and updates `pycbm` to
 `v1.0.1-gridmaze`.

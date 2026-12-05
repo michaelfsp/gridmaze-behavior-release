@@ -74,11 +74,11 @@ STAGE1_FEATURE_ORDER = [
 
 FEATURE_DISPLAY_LABELS = {
     "antibackward": r"Anti-backward ($\mathbfit{\beta_b}$)",
-    "maze_step_log_count*antibackward": "Anti-backward ×\n" r"experience ($\mathbfit{\beta_{be}}$)",
+    "maze_step_log_count*antibackward": "Anti-backward ×\n" r"experience ($\mathbfit{\beta_{bx}}$)",
     "euclidean": r"Vector ($\mathbfit{\beta_v}$)",
-    "maze_step_log_count*euclidean": "Vector ×\n" r"experience ($\mathbfit{\beta_{ve}}$)",
+    "maze_step_log_count*euclidean": "Vector ×\n" r"experience ($\mathbfit{\beta_{vx}}$)",
     "optimal": r"Structure ($\mathbfit{\beta_s}$)",
-    "maze_step_log_count*optimal": "Structure ×\n" r"experience ($\mathbfit{\beta_{se}}$)",
+    "maze_step_log_count*optimal": "Structure ×\n" r"experience ($\mathbfit{\beta_{sx}}$)",
 }
 
 DEFAULT_OPTCONFIG = {
@@ -141,6 +141,8 @@ def load_or_fit_stage1_hbi(
     study: LoadedStudyData,
     task_dir: Path | None = None,
     refit: bool = False,
+    *,
+    subject_frames: list[pd.DataFrame] | None = None,
 ) -> tuple[dict, Path]:
     """Load precomputed Stage-1 HBI results or refit all 7 models from scratch."""
     target_dir = task_dir or (derived_dir() / "hbi_stage1")
@@ -153,7 +155,7 @@ def load_or_fit_stage1_hbi(
     np.random.seed(7)
     features_list = sorted({f for subset in STAGE1_SUBSETS for f in subset})
     data_arrays_nkd, _ = prepare_data_arrays_nkd(
-        study.super_dfs_exp2,
+        study.super_dfs_exp2 if subject_frames is None else subject_frames,
         features_list,
         mazes_dic=study.mazes_dic,
         prior_dict=study.prior_dict,
@@ -192,8 +194,25 @@ def load_or_fit_stage1_hbi(
     return cbm, hbi_path
 
 
+def load_or_fit_pilot_stage1_hbi(
+    study: LoadedStudyData,
+    task_dir: Path,
+    refit: bool = False,
+) -> dict:
+    """Return the reference pilot fit or refit the seven models to pilot mice."""
+    if not refit:
+        reference = json.loads(Path(__file__).with_name("pilot_hbi_reference.json").read_text())
+        return reference["fit"]
+
+    pilot = study.steps_filtered.loc[study.steps_filtered["exp_iter"] == 1]
+    pilot = pilot.assign(maze_name=pilot["physical_maze_name"])
+    pilot_frames = [group for _, group in pilot.groupby("subject", sort=True)]
+    fit, _ = load_or_fit_stage1_hbi(study, task_dir=task_dir, refit=True, subject_frames=pilot_frames)
+    return fit
+
+
 def summarize_stage1_hbi(cbm: dict) -> tuple[pd.DataFrame, pd.DataFrame, str]:
-    """Return model-comparison table, winning-model parameter table, and Table S1 LaTeX rows."""
+    """Return model comparison, winning-model parameter tests, and LaTeX table rows."""
     n_models = len(STAGE1_SUBSETS)
     freq = np.asarray(cbm["output"]["model_frequency"], dtype=float).reshape(n_models)
     ep = np.asarray(cbm["output"]["exceedance_prob"], dtype=float).reshape(n_models)
