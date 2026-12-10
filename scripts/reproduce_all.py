@@ -10,7 +10,7 @@ from pathlib import Path
 from gridmaze_release.data import LoadedStudyData, load_study_data
 from gridmaze_release.modeling import (
     load_or_fit_pilot_stage1_hbi,
-    summarize_hbi_joint_directional_posteriors,
+    summarize_hbi_directional_posteriors,
     summarize_stage1_hbi,
 )
 from gridmaze_release.paths import output_dir
@@ -36,17 +36,14 @@ def reproduce_pilot_hbi(
     return fit
 
 
-def reproduce_hbi_joint_directional_posteriors(
+def reproduce_hbi_directional_posteriors(
     main_fit: dict,
     pilot_fit: dict,
     stats_out: Path,
 ) -> None:
-    posteriors_df, posteriors_rows = summarize_hbi_joint_directional_posteriors(
-        main_fit, pilot_fit
-    )
+    posteriors_df = summarize_hbi_directional_posteriors(main_fit, pilot_fit)
     stats_out.mkdir(parents=True, exist_ok=True)
-    posteriors_df.to_csv(stats_out / "hbi_joint_directional_posteriors.csv", index=False)
-    (stats_out / "hbi_joint_directional_posteriors_rows.tex").write_text(posteriors_rows)
+    posteriors_df.to_csv(stats_out / "hbi_directional_posteriors.csv", index=False)
 
 
 def main() -> None:
@@ -94,7 +91,7 @@ def main() -> None:
     pilot_fit = reproduce_pilot_hbi(
         study, stats_out, None if args.skip_figures else figs_out, refit=refit_hbi
     )
-    reproduce_hbi_joint_directional_posteriors(stats_dict["hbi_cbm"], pilot_fit, stats_out)
+    reproduce_hbi_directional_posteriors(stats_dict["hbi_cbm"], pilot_fit, stats_out)
     print(f"  Wrote statistics & LaTeX macros to {stats_out} in {time.perf_counter() - t1:.1f}s", flush=True)
 
     if not args.skip_figures:

@@ -1,8 +1,0 @@
-claim,latex_claim,parameter,method,main_df,pilot_df,p_main,p_pilot,p_both,tail_prob_both,marker,quadrature_abserr_main,quadrature_abserr_pilot
-Anti-backward > 0,Anti-backward $> 0$,antibackward,student_t_survival,9.0,9.0,0.9999924820690884,0.9999907031107351,0.999983185249717,1.681475028303403e-05,****,0.0,0.0
-Vector > 0,Vector $> 0$,euclidean,student_t_survival,9.0,9.0,0.9957194011354178,0.9999305692058583,0.9956502675466546,0.004349732453345356,**,0.0,0.0
-Vector x experience > 0,Vector $\times$ experience $> 0$,maze_step_log_count*euclidean,student_t_survival,9.0,9.0,0.9241774753084341,0.9984120521488979,0.9227099296724811,0.07729007032751889,ns,0.0,0.0
-Structure > 0,Structure $> 0$,optimal,student_t_survival,9.0,9.0,0.9999906907314139,0.9999813082865268,0.9999719991919468,2.8000808053207926e-05,****,0.0,0.0
-Structure x experience > 0,Structure $\times$ experience $> 0$,maze_step_log_count*optimal,student_t_survival,9.0,9.0,0.9999800969568903,0.9998911842316504,0.9998712833543055,0.00012871664569447105,***,0.0,0.0
-Structure > Vector,Structure $>$ Vector,optimal-euclidean,independent_student_t_quadrature,9.0,9.0,0.9999685906607957,0.9992357563285182,0.9992043709937026,0.0007956290062973714,***,5.833960645987558e-13,1.8846669197377186e-12
-Structure x experience > Vector x experience,Structure $\times$ experience $>$ Vector $\times$ experience,maze_step_log_count*optimal-maze_step_log_count*euclidean,independent_student_t_quadrature,9.0,9.0,0.9999538502968556,0.9689103931207721,0.968865678193756,0.03113432180624398,*,8.503016442631538e-13,2.7920225848127785e-14

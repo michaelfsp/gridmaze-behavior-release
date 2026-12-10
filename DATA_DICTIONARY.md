@@ -71,10 +71,19 @@ All **170,000** connected 6×6 random maze layouts sampled across 17 edge counts
 
 ## 5. `data/derived/`
 
-Precomputed expensive intermediate outputs used by `--mode fast` (every artifact can be regenerated from scratch via `--mode full`):
+Precomputed inputs used by `--mode fast`. Full mode recomputes the underlying
+analyses. Reference tables preserve the approved manuscript values for parity
+checks.
 
 - `gp_path_efficiency_surfaces.npz` + `gp_path_efficiency_meta.json` — Figure 3c GP path-efficiency grids (`120 × 120` per maze).
 - `hbi_stage1/` — Stage-1 7-model Laplace and HBI fits (Table S1, Figure 5b). The winning model's stored group and subject posteriors supply the revised panel in code v1.0.1. See the [Figure 5b reproduction guide](REPRODUCIBILITY.md#figure-5b-group-mean-posteriors-and-individual-weights).
-- `posterior_predictive/` — 1,000-draw × 8-subject uncapped posterior-predictive excess-step trajectories on canonical Maze B (Figure 5c).
+- `posterior_predictive/` — Posterior-predictive excess-step summaries from uncapped simulations for 1,000 draw sets across eight mice (Figure 5c). The simulations use the canonical graph for Maze B.
 - `strategy_indices/` — Settings, reference session totals, and 200-weight × 5,000-session full-plane 95% KDE contour geometry (Figures 2d, 4d).
 - `reference_manuscript_stats/` — Published manuscript CSV tables and LaTeX macro files checked by `scripts/verify_parity.py`.
+
+The v1.0.1 code also bundles the
+[pilot HBI fit reference](src/gridmaze_release/pilot_hbi_reference.json) and
+[Table S3 and directional-contrast references](scripts/reference_manuscript_stats/).
+These supplement the v1.0.0 dataset. The
+[reproduction guide](REPRODUCIBILITY.md#manuscript-revision) records their
+source analysis revisions.

@@ -269,51 +269,15 @@ def summarize_stage1_hbi(cbm: dict) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     return comparison, params_df, "\n".join(tex_lines) + "\n"
 
 
-JOINT_DIRECTIONAL_PARAMETER_SPECS = [
-    ("antibackward", "Anti-backward > 0", r"Anti-backward $> 0$"),
-    ("euclidean", "Vector > 0", r"Vector $> 0$"),
-    (
-        "maze_step_log_count*euclidean",
-        "Vector x experience > 0",
-        r"Vector $\times$ experience $> 0$",
-    ),
-    ("optimal", "Structure > 0", r"Structure $> 0$"),
-    (
-        "maze_step_log_count*optimal",
-        "Structure x experience > 0",
-        r"Structure $\times$ experience $> 0$",
-    ),
-]
-
-JOINT_DIRECTIONAL_CONTRAST_SPECS = [
-    (
-        "optimal",
-        "euclidean",
-        "optimal-euclidean",
-        "Structure > Vector",
-        r"Structure $>$ Vector",
-    ),
+DIRECTIONAL_CONTRAST_SPECS = [
+    ("optimal", "euclidean", "optimal-euclidean", "Structure > Vector"),
     (
         "maze_step_log_count*optimal",
         "maze_step_log_count*euclidean",
         "maze_step_log_count*optimal-maze_step_log_count*euclidean",
         "Structure x experience > Vector x experience",
-        r"Structure $\times$ experience $>$ Vector $\times$ experience",
     ),
 ]
-
-
-def _directional_tail_marker(tail_prob: float) -> str:
-    """Map a one-sided posterior tail probability to the Figure 5b marker ladder."""
-    if tail_prob < 1e-4:
-        return "****"
-    if tail_prob < 1e-3:
-        return "***"
-    if tail_prob < 1e-2:
-        return "**"
-    if tail_prob < 5e-2:
-        return "*"
-    return "ns"
 
 
 def _prob_student_t_exceeds(
@@ -332,13 +296,13 @@ def _prob_student_t_exceeds(
     return float(value), float(abserr)
 
 
-def summarize_hbi_joint_directional_posteriors(
+def summarize_hbi_directional_posteriors(
     main_cbm: dict,
     pilot_cbm: dict,
     *,
     model_index: int = 5,
-) -> tuple[pd.DataFrame, str]:
-    """Compute joint directional posterior probabilities across cohorts (Table S4)."""
+) -> pd.DataFrame:
+    """Compute within-cohort directional posterior contrasts for Model 6."""
     subset = STAGE1_SUBSETS[model_index]
     qm = main_cbm["math"]["qmutau"][model_index]
     qp = pilot_cbm["math"]["qmutau"][model_index]
@@ -350,31 +314,7 @@ def summarize_hbi_joint_directional_posteriors(
     df_p = float(qp["nk"])
 
     rows = []
-    for param_key, label, latex_label in JOINT_DIRECTIONAL_PARAMETER_SPECS:
-        idx = subset.index(param_key)
-        p_main = float(student_t.sf(0.0, df=df_m, loc=a_m[idx], scale=he_m[idx]))
-        p_pilot = float(student_t.sf(0.0, df=df_p, loc=a_p[idx], scale=he_p[idx]))
-        p_both = p_main * p_pilot
-        tail_both = 1.0 - p_both
-        rows.append(
-            {
-                "claim": label,
-                "latex_claim": latex_label,
-                "parameter": param_key,
-                "method": "student_t_survival",
-                "main_df": df_m,
-                "pilot_df": df_p,
-                "p_main": p_main,
-                "p_pilot": p_pilot,
-                "p_both": p_both,
-                "tail_prob_both": tail_both,
-                "marker": _directional_tail_marker(tail_both),
-                "quadrature_abserr_main": 0.0,
-                "quadrature_abserr_pilot": 0.0,
-            }
-        )
-
-    for key1, key2, param_key, label, latex_label in JOINT_DIRECTIONAL_CONTRAST_SPECS:
+    for key1, key2, param_key, label in DIRECTIONAL_CONTRAST_SPECS:
         idx1, idx2 = subset.index(key1), subset.index(key2)
         p_main, err_main = _prob_student_t_exceeds(
             a_m[idx1], he_m[idx1], df_m, a_m[idx2], he_m[idx2], df_m
@@ -382,30 +322,20 @@ def summarize_hbi_joint_directional_posteriors(
         p_pilot, err_pilot = _prob_student_t_exceeds(
             a_p[idx1], he_p[idx1], df_p, a_p[idx2], he_p[idx2], df_p
         )
-        p_both = p_main * p_pilot
-        tail_both = 1.0 - p_both
         rows.append(
             {
                 "claim": label,
-                "latex_claim": latex_label,
                 "parameter": param_key,
                 "method": "independent_student_t_quadrature",
                 "main_df": df_m,
                 "pilot_df": df_p,
                 "p_main": p_main,
+                "tail_prob_main": 1.0 - p_main,
                 "p_pilot": p_pilot,
-                "p_both": p_both,
-                "tail_prob_both": tail_both,
-                "marker": _directional_tail_marker(tail_both),
+                "tail_prob_pilot": 1.0 - p_pilot,
                 "quadrature_abserr_main": err_main,
                 "quadrature_abserr_pilot": err_pilot,
             }
         )
 
-    df = pd.DataFrame(rows)
-    tex_lines = [
-        f"{row['latex_claim']} & {row['p_main']:.6f} & {row['p_pilot']:.6f} & {row['p_both']:.6f} & {row['marker']} \\\\"
-        for _, row in df.iterrows()
-    ]
-    tex_lines.append(r"\hline")
-    return df, "\n".join(tex_lines) + "\n"
+    return pd.DataFrame(rows)

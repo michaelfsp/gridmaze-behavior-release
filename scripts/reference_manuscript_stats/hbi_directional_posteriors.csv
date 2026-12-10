@@ -1,0 +1,3 @@
+claim,parameter,method,main_df,pilot_df,p_main,tail_prob_main,p_pilot,tail_prob_pilot,quadrature_abserr_main,quadrature_abserr_pilot
+Structure > Vector,optimal-euclidean,independent_student_t_quadrature,9.0,9.0,0.9999685906607957,3.140933920431355e-05,0.9992357563285182,0.0007642436714817569,5.833960645987558e-13,1.8846669197377186e-12
+Structure x experience > Vector x experience,maze_step_log_count*optimal-maze_step_log_count*euclidean,independent_student_t_quadrature,9.0,9.0,0.9999538502968556,4.61497031444269e-05,0.9689103931207721,0.031089606879227905,8.503016442631538e-13,2.7920225848127785e-14

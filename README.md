@@ -5,7 +5,12 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 > **Flexible route planning and rapid structure learning by mice in complex environments**
 > Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
 
-Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pilot-only HBI sensitivity analysis (Figure S6 and Table S3) and joint directional posterior probabilities across cohorts (Table S4), and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
+Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pilot-only HBI sensitivity analysis (Figure S6 and Table S3) and within-cohort directional posterior contrasts for Model 6, and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
+
+For this manuscript revision, use tag `v1.0.1` at
+`507676224ad5423a1f726486efb54bd9be03eaf8` with dataset v1.0.0.
+The [reproduction guide](REPRODUCIBILITY.md#manuscript-revision) records
+the source revisions for the archived fits, draws, and table references.
 
 ## Companion Repositories and Data Archive
 
@@ -19,7 +24,7 @@ Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pi
 - `data/` — Open, non-proprietary FAIR datasets (`behavior_steps.csv.gz`, `pretraining_sessions.csv`, `maze_graphs.json`, `maze_search_ensemble.csv.gz`), SHA-256 integrity manifest (`data/CHECKSUMS.sha256`), and precomputed derived caches (`data/derived/`) for fast reproduction. See [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
 - `src/gridmaze_release/` — Portable Python package implementing data loading, feature standardization, statistical testing, HBI conditional-logit model fitting, posterior predictive simulation, strategy-index simulation, maze-optimisation analysis, and figure generation.
 - `scripts/reproduce_all.py` — Master CLI to reproduce all manuscript statistics, tables, and numerical figure panels in either `--mode fast` or `--mode full`.
-- `scripts/verify_parity.py` — Verifies SHA-256 checksums and numerical parity against all published manuscript CSVs and LaTeX statistic macros.
+- `scripts/verify_parity.py` — Checks dataset SHA-256 digests, numerical parity for the reference CSVs, and exact values for the checked LaTeX macros and table rows.
 - `tests/test_release.py` — Automated integrity and unit test suite.
 
 ## Quickstart
@@ -27,7 +32,7 @@ Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pi
 ### Option 1: Using Pixi (recommended)
 
 ```bash
-pixi install
+pixi install --frozen
 pixi run test
 pixi run reproduce-fast
 pixi run verify-parity
@@ -50,7 +55,7 @@ If you downloaded the `data/` archive separately from Zenodo (<https://doi.org/1
 ## Reproduction Modes
 
 - **Fast mode** (`python scripts/reproduce_all.py --mode fast`, ~1–2 minutes on a laptop CPU): recomputes all empirical behavioral summaries, dataset counts, repeated-measures ANOVAs, optimal-choice tests, empirical strategy indices, within-day local-linear curves and Holm-adjusted slope tests (Table S2), and renders all numerical figure panels using the bundled derived HBI fits, GP surfaces, posterior-predictive draws, and dense KDE contours.
-- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits for the main and pilot analyses (Tables S1, S3, and S4; Figures 5b and S6), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
+- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits for the main and pilot analyses (Tables S1 and S3; Figures 5b and S6; inline Model 6 directional posterior contrasts), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
 
 See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping and runtime notes.
 
@@ -71,10 +76,13 @@ See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping an
 | Table S1 (Stage-1 HBI model comparison) | `outputs/stats/model_comparison_stage1.csv`, `model_comparison_stage1_rows.tex` |
 | Table S2 (Within-day slope tests) | `outputs/stats/exp2_within_day_raw_slopes_panel_tests.csv`, `exp2_within_day_raw_slopes_macros.tex` |
 | Table S3 (Pilot-only HBI model comparison) | `outputs/stats/model_comparison_pilot.csv`, `model_comparison_pilot_rows.tex` |
-| Table S4 (Joint directional posterior probabilities across cohorts) | `outputs/stats/hbi_joint_directional_posteriors.csv`, `hbi_joint_directional_posteriors_rows.tex` |
+| Model 6 directional posterior contrasts (inline in Results) | `outputs/stats/hbi_directional_posteriors.csv` |
 | Inline Results statistics & ANOVAs | `outputs/stats/results_claim_stats.tex` and accompanying CSVs in `outputs/stats/` |
 
-*Note:* Apparatus photographs and schematic panels (Figure 1, Figure 5a, Figure S4) are static artwork in the manuscript repository. Published multi-panel composite figures (`pilot_exp.svg`, `optimisation.svg`, `main_exp.svg`, `model.svg`, `within-day.svg`) were assembled from the numerical panels generated here.
+Apparatus photographs and schematic panels (Figure 1, Figure 5a, Figure S4)
+are in the manuscript repository alongside the final multi-panel SVGs and
+LaTeX source. The release generates the numerical panels. The manuscript
+provenance records the templates, approved exports, and assembly commands.
 
 ## Licenses
 

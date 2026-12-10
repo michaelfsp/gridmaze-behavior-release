@@ -1,5 +1,24 @@
 # Reproducibility Guide
 
+## Manuscript revision
+
+The numerical results in the current manuscript use code tag `v1.0.1`
+(`507676224ad5423a1f726486efb54bd9be03eaf8`) and dataset v1.0.0.
+Check the tag in the code checkout with `git rev-parse 'v1.0.1^{commit}'`.
+[Dataset archive](https://doi.org/10.5281/zenodo.24752098)
+
+| Manuscript output | Source analysis revision | Release inputs |
+|---|---|---|
+| Figure 5b | `eb447c57999824e4d30b8424cbf93f98440ac5ad` archives the approved panel and Figure 5 assembly | Corrected Stage-1 fit in `data/derived/hbi_stage1/` |
+| Figure 5c | `7b6ca1dd745121a37cface3513979482d2e26a13` archives 1,000 draw sets across eight mice | `data/derived/posterior_predictive/subject_draw_excess_steps.csv.gz` |
+| Figure S6 and Table S3 | `b000bc485a5ea39c5f5a93494a4ef68f216297d5` archives the pilot fit, its export and Table S3 | [Pilot fit reference](src/gridmaze_release/pilot_hbi_reference.json) and [manuscript statistics references](scripts/reference_manuscript_stats/) |
+| Directional posterior contrasts | `4c56f70c535eebc9213e0cbd27aece2839bce7ac` exports the within-cohort Model 6 pairwise contrasts | [hbi_directional_posteriors.csv](scripts/reference_manuscript_stats/hbi_directional_posteriors.csv) |
+
+These are commits in the original `behavior-manuscript` analysis checkout.
+The public code runs with this package and the dataset. The LaTeX repository
+holds the artwork for Figure 5a and the final assembly of Figure 5, with the
+assembly recipe in its `docs/figure-provenance.yml`.
+
 ## Pinning Companion Libraries (`mazex` and `pycbm`)
 
 Both `mazex` (<https://github.com/michaelfsp/mazeX>) and `pycbm` (<https://github.com/michaelfsp/pycbm>) are active research libraries that may continue to evolve after publication. To guarantee that the manuscript analyses remain reproducible regardless of future library refactoring:
@@ -7,7 +26,10 @@ Both `mazex` (<https://github.com/michaelfsp/mazeX>) and `pycbm` (<https://githu
 1. `pyproject.toml` and `pixi.toml` pin both libraries to immutable release tags (`mazex@v1.0.0-gridmaze` and `pycbm@v1.0.1-gridmaze`) rather than floating branches (`main`/`master`).
 2. `pixi.lock` pins exact resolved package versions for reproducible installation via `pixi install --frozen`.
 3. `data/CHECKSUMS.sha256` records SHA-256 digests for all published datasets and derived caches.
-4. `scripts/verify_parity.py` checks every regenerated statistical table, JSON summary, and LaTeX macro against the published manuscript outputs.
+4. `scripts/verify_parity.py` checks reference CSV values within numeric
+   tolerances and requires exact matches for the checked LaTeX macros and
+   generated table rows. The Table S3 and directional-contrast reference files bundled in the
+   code tag are byte-identical to the approved manuscript exports.
 
 ## Fast Mode vs. Full Mode
 
@@ -36,6 +58,9 @@ the mean of one mouse's approximate posterior under the winning model.
 Significance symbols use the same HBI tests as the manuscript.
 Use Arimo to match the manuscript typography. To render the editable SVG in an
 external viewer, install the bundled Open Sans face as well.
+The archived analysis export supplies the exact SVG for composite assembly.
+Matplotlib can change timestamps and generated element IDs on each render of
+Figures 5b and S6, even when the PNG pixels are identical.
 
 ### Pilot-Only HBI Sensitivity Analysis (Figure S6 and Table S3)
 
@@ -52,37 +77,45 @@ Full mode and `--refit-hbi` refit both the pilot and main data using this
 initialization and the optimizer tolerances described below.
 The reference records the separate `cluster_r` check, which converged to a
 Model 4 solution with a variational bound 6.55 log units below the primary
-Model 6 solution.
+Model 6 solution. The analysis archive holds the subject order and validation
+for this check.
 From the published trajectories, the primary refit matched all seven
 protected exceedance probabilities and the group means within
 $3.44 \times 10^{-8}$. The portable initialization check also reproduced
 the Model 4 solution and the 6.55 log-unit difference.
 
-### Joint Directional Posterior Probabilities Across Cohorts (Table S4)
+### Directional Posterior Contrasts
 
-`summarize_hbi_joint_directional_posteriors` in
+`summarize_hbi_directional_posteriors` in
 [`src/gridmaze_release/modeling.py`](src/gridmaze_release/modeling.py) (called
-via `reproduce_hbi_joint_directional_posteriors` in
-[`scripts/reproduce_all.py`](scripts/reproduce_all.py)) synthesises the
-independent main-experiment and pilot-experiment Model 6 HBI posteriors without
-pooling the two cohorts into a single group distribution. For each cohort
-$c \in \{\mathrm{main}, \mathrm{pilot}\}$, it evaluates directional posterior
-probabilities $P(\mu_{c,d} > 0 \mid D_c)$ from the marginal Student-$t$
-group-mean posteriors (`nk = 9`, location `a`, scale `he`) and evaluates the
-within-cohort pairwise contrasts (`Structure > Vector` and
-`Structure × experience > Vector × experience`) via deterministic
-one-dimensional numerical quadrature (`scipy.integrate.quad`, absolute error
-$< 10^{-9}$) under HBI's factorised group posterior. Joint directional posterior
-probabilities are computed as $P_{\mathrm{both}} = P_{\mathrm{main}} \times P_{\mathrm{pilot}}$,
-with summary markers assigned from the one-sided posterior tail probability
-$1 - P_{\mathrm{both}}$ using the Figure 5b threshold ladder. Both fast mode
-and `--refit-hbi` / full mode export `outputs/stats/hbi_joint_directional_posteriors.csv`
-and `outputs/stats/hbi_joint_directional_posteriors_rows.tex`, which are verified
-by `scripts/verify_parity.py`.
+via `reproduce_hbi_directional_posteriors` in
+[`scripts/reproduce_all.py`](scripts/reproduce_all.py)) evaluates within-cohort
+pairwise directional posterior contrasts separately from the independent
+main-experiment and pilot-experiment Model 6 HBI posteriors without pooling the
+two cohorts into a single group distribution. For each cohort
+$c \in \{\mathrm{main}, \mathrm{pilot}\}$, it evaluates the pairwise contrasts
+(`Structure > Vector` and `Structure × experience > Vector × experience`) from
+the marginal Student-$t$ group-mean posteriors (`nk = 9`, location `a`, scale
+`he`) via deterministic one-dimensional numerical quadrature
+(`scipy.integrate.quad`, absolute error $< 10^{-9}$) under HBI's factorised
+group posterior. Both fast mode and `--refit-hbi` / full mode export
+`outputs/stats/hbi_directional_posteriors.csv`, which backs the values reported
+inline in Results and is verified by `scripts/verify_parity.py`.
 
 ### Note on Figure 5c Posterior Predictive Resimulation
 
-In `--mode fast`, Figure 5c loads the archived 1,000-draw × 8-subject posterior-predictive excess-step trajectories (`data/derived/posterior_predictive/subject_draw_excess_steps.csv.gz`), reproducing the exact curves and 95% predictive intervals in the manuscript. When running `--resimulate-posterior`, a Numba-accelerated kernel resimulates all 1,000 × 8 uncapped trajectories from the fitted winning model (accumulating experience per maze with canonical Maze B and matching the archived parameter draws and seeds); minor differences in graph neighbor-iteration ordering between the JSON graph reconstruction and the original in-memory NetworkX graphs can shift individual trajectory realizations on non-`fully` mazes by tiny Monte Carlo sampling noise (~0.01 excess steps across 1,000 replicates) while reproducing the same group curves and 95% intervals.
+In `--mode fast`, Figure 5c reads the archived posterior-predictive excess-step
+summaries for 1,000 draw sets across eight mice. The archive is byte-identical
+to the pinned analysis copy and reproduces the manuscript curves and 95%
+predictive intervals. Its checksum is recorded in
+[`data/CHECKSUMS.sha256`](data/CHECKSUMS.sha256).
+
+With `--resimulate-posterior`, a Numba kernel generates uncapped trajectories
+from the winning model with experience accumulated within each maze, using
+canonical Maze B and matching the archived parameter draws and seeds.
+Neighbor iteration order can differ between the JSON reconstruction and the
+original NetworkX graphs. This produced differences of about 0.01 excess
+steps across 1,000 replicates on mazes other than the fully connected maze.
 
 ### Note on Stage-1 HBI Optimizer Tolerances (`--refit-hbi`)
 

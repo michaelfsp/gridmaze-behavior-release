@@ -99,27 +99,20 @@ def verify_pilot_hbi_parity(stats_dir: Path) -> None:
     print(f"  PASS Table S3 LaTeX parity: {rows}", flush=True)
 
 
-def verify_hbi_joint_directional_parity(stats_dir: Path) -> None:
+def verify_hbi_directional_parity(stats_dir: Path) -> None:
     reference_dir = Path(__file__).resolve().with_name("reference_manuscript_stats")
-    posteriors_csv = "hbi_joint_directional_posteriors.csv"
+    posteriors_csv = "hbi_directional_posteriors.csv"
     verify_csv_parity(
         stats_dir / posteriors_csv,
         reference_dir / posteriors_csv,
         column_atol={
             "p_pilot": 1e-7,
-            "p_both": 1e-7,
-            "tail_prob_both": 1e-7,
+            "tail_prob_pilot": 1e-7,
             "quadrature_abserr_main": 1e-9,
             "quadrature_abserr_pilot": 1e-9,
         },
     )
     print(f"  PASS CSV parity: {posteriors_csv}", flush=True)
-
-    rows = "hbi_joint_directional_posteriors_rows.tex"
-    assert (stats_dir / rows).read_bytes() == (reference_dir / rows).read_bytes(), (
-        "Table S4 LaTeX rows mismatch"
-    )
-    print(f"  PASS Table S4 LaTeX parity: {rows}", flush=True)
 
 
 def main() -> None:
@@ -181,7 +174,7 @@ def main() -> None:
     print("  PASS Table S1 LaTeX parity: model_comparison_stage1_rows.tex", flush=True)
 
     verify_pilot_hbi_parity(stats_dir)
-    verify_hbi_joint_directional_parity(stats_dir)
+    verify_hbi_directional_parity(stats_dir)
     print("ALL PARITY CHECKS PASSED!", flush=True)
 
 
