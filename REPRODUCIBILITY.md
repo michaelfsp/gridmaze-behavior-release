@@ -3,8 +3,8 @@
 ## Manuscript revision
 
 The numerical results in the current manuscript use code tag `v1.0.1`
-(`507676224ad5423a1f726486efb54bd9be03eaf8`) and dataset v1.0.0.
-Check the tag in the code checkout with `git rev-parse 'v1.0.1^{commit}'`.
+and dataset v1.0.0.
+Check the tagged commit in the code checkout with `git rev-parse 'v1.0.1^{commit}'`.
 [Dataset archive](https://doi.org/10.5281/zenodo.24752098)
 
 | Manuscript output | Source analysis revision | Release inputs |

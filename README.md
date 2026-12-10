@@ -7,10 +7,9 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 
 Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pilot-only HBI sensitivity analysis (Figure S6 and Table S3) and within-cohort directional posterior contrasts for Model 6, and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
 
-For this manuscript revision, use tag `v1.0.1` at
-`507676224ad5423a1f726486efb54bd9be03eaf8` with dataset v1.0.0.
+For this manuscript revision, use tag `v1.0.1` with dataset v1.0.0.
 The [reproduction guide](REPRODUCIBILITY.md#manuscript-revision) records
-the source revisions for the archived fits, draws, and table references.
+the source revisions for the archived fits, draws, and statistics references.
 
 ## Companion Repositories and Data Archive
 
