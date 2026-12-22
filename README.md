@@ -5,11 +5,11 @@ This repository contains the FAIR public behavioral dataset, maze-optimisation d
 > **Flexible route planning and rapid structure learning by mice in complex environments**
 > Michael Pereira, Beatriz S. Godinho, Christian K. Machens, Rui M. Costa, and Thomas Akam
 
-Code version **v1.0.1** reproduces the revised manuscript Figure 5b, adds the pilot-only HBI sensitivity analysis (Figure S6 and Table S3) and within-cohort directional posterior contrasts for Model 6, and updates the Stage-1 HBI optimizer pin (`pycbm@v1.0.1-gridmaze` with separated `ftol`/`gtol` tolerances). See the [changelog](CHANGELOG.md).
-
-For this manuscript revision, use tag `v1.0.1` with dataset v1.0.0.
-The [reproduction guide](REPRODUCIBILITY.md#manuscript-revision) records
-the source revisions for the archived fits, draws, and statistics references.
+Code version **v1.0.2** adds Figure S5 (path efficiency) and the four benchmark
+macros, renumbering within-day excess steps and pilot HBI to Figures S6 and S7.
+For this manuscript revision, use tag `v1.0.2` with dataset v1.0.0 (tag `v1.0.1`
+reproduces the previous revision, before the path-efficiency panel was added).
+See the [changelog](CHANGELOG.md) and [reproduction guide](REPRODUCIBILITY.md).
 
 ## Companion Repositories and Data Archive
 
@@ -24,7 +24,7 @@ the source revisions for the archived fits, draws, and statistics references.
 - `src/gridmaze_release/` — Portable Python package implementing data loading, feature standardization, statistical testing, HBI conditional-logit model fitting, posterior predictive simulation, strategy-index simulation, maze-optimisation analysis, and figure generation.
 - `scripts/reproduce_all.py` — Master CLI to reproduce all manuscript statistics, tables, and numerical figure panels in either `--mode fast` or `--mode full`.
 - `scripts/verify_parity.py` — Checks dataset SHA-256 digests, numerical parity for the reference CSVs, and exact values for the checked LaTeX macros and table rows.
-- `tests/test_release.py` — Automated integrity and unit test suite.
+- `tests/` — Automated integrity, unit, and parity-checker test suite.
 
 ## Quickstart
 
@@ -53,8 +53,8 @@ If you downloaded the `data/` archive separately from Zenodo (<https://doi.org/1
 
 ## Reproduction Modes
 
-- **Fast mode** (`python scripts/reproduce_all.py --mode fast`, ~1–2 minutes on a laptop CPU): recomputes all empirical behavioral summaries, dataset counts, repeated-measures ANOVAs, optimal-choice tests, empirical strategy indices, within-day local-linear curves and Holm-adjusted slope tests (Table S2), and renders all numerical figure panels using the bundled derived HBI fits, GP surfaces, posterior-predictive draws, and dense KDE contours.
-- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits for the main and pilot analyses (Tables S1 and S3; Figures 5b and S6; inline Model 6 directional posterior contrasts), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
+- **Fast mode** (`python scripts/reproduce_all.py --mode fast`, a few minutes on CPU): recomputes all empirical behavioral summaries, dataset counts, repeated-measures ANOVAs, optimal-choice tests, empirical strategy indices, within-day local-linear curves and Holm-adjusted slope tests (Table S2), re-evaluates the four archived Figure S5 policies on the public graphs, and renders all numerical figure panels using the bundled derived HBI fits, GP surfaces, posterior-predictive draws, and dense KDE contours.
+- **Full mode** (`python scripts/reproduce_all.py --mode full`): recomputes everything from scratch, including the 7-model Laplace + HBI fits for the main and pilot analyses (Tables S1 and S3; Figures 5b and S7; inline Model 6 directional posterior contrasts), 1,000×8 posterior-predictive trajectory simulations (Figure 5c), 4×128 Sobol exact Markov-chain GP path-efficiency surfaces (Figure 3c), the four Figure S5 policy searches, and 200×5,000 fixed-anti-backward strategy-index KDE simulations (Figures 2d, 4d). Individual stages can also be recomputed selectively via `--recompute-efficiency`, `--refit-hbi`, `--recompute-gp`, `--resimulate-indices`, and `--resimulate-posterior`.
 
 See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping and runtime notes.
 
@@ -70,8 +70,9 @@ See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for exact figure/table mapping an
 | Figure S1 (Pretraining) | `outputs/figures/figS1_pretraining.*` |
 | Figure S2 (Top informative mazes) | `outputs/figures/figS2_top_informative_mazes.*` |
 | Figure S3 (Egocentric turning / U-turns) | `outputs/figures/figS3_egocentric_polar_summary.*` |
-| Figure S5 (Within-day excess steps) | `outputs/figures/figS5_within_day_excess_steps.*` |
-| Figure S6 (Pilot-only HBI component weights) | `outputs/figures/figS6_hbi_pilot_parameters.*` |
+| Figure S5 (Path efficiency) | `outputs/figures/figS5_path_efficiency.*`, `outputs/stats/path_efficiency_{subject_day,daily,policies}.csv`, `outputs/stats/path_efficiency_maxima.tex` |
+| Figure S6 (Within-day excess steps) | `outputs/figures/figS6_within_day_excess_steps.*` |
+| Figure S7 (Pilot-only HBI component weights) | `outputs/figures/figS7_hbi_pilot_parameters.*` |
 | Table S1 (Stage-1 HBI model comparison) | `outputs/stats/model_comparison_stage1.csv`, `model_comparison_stage1_rows.tex` |
 | Table S2 (Within-day slope tests) | `outputs/stats/exp2_within_day_raw_slopes_panel_tests.csv`, `exp2_within_day_raw_slopes_macros.tex` |
 | Table S3 (Pilot-only HBI model comparison) | `outputs/stats/model_comparison_pilot.csv`, `model_comparison_pilot_rows.tex` |

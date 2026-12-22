@@ -16,7 +16,7 @@ from matplotlib.patches import Patch, Polygon
 from matplotlib.ticker import MaxNLocator
 from scipy import stats
 
-from .data import LoadedStudyData, MAZE_ORDER, MAZE_PALETTE, load_pretraining_sessions
+from .data import LoadedStudyData, MAZE_DISPLAY_NAMES, MAZE_ORDER, MAZE_PALETTE, load_pretraining_sessions
 from .indices import PANELS, load_or_simulate_strategy_index_contours
 from .modeling import (
     FEATURE_DISPLAY_LABELS,
@@ -371,7 +371,7 @@ def plot_hbi_parameters(
             )
             fig.legend(handles=[handle], loc="upper center", bbox_to_anchor=(0.596, 0.99),
                        frameon=False)
-            stem = "figS6_hbi_pilot_parameters"
+            stem = "figS7_hbi_pilot_parameters"
         for row, x, height in zip(rows, weights.T, heights.T, strict=True):
             ax.fill_between(x, row, row + height, color="#4c72b0", alpha=0.30, linewidth=0.6)
         ax.hlines(rows, means - errors, means + errors, color="#264d73", linewidth=1.71, zorder=4)
@@ -462,7 +462,7 @@ def plot_model_panels(
 
 
 def plot_supplementary_panels(study: LoadedStudyData, out_dir: Path) -> None:
-    """Supplementary Figures S1 (pretraining), S3 (egocentric polar), and S5 (within-day)."""
+    """Supplementary Figures S1 (pretraining), S3 (egocentric polar), and S6 (within-day)."""
     # Figure S1: Pretraining 2x2
     pre = load_pretraining_sessions()
     fig, axes = plt.subplots(2, 2, figsize=(10, 6.4))
@@ -542,7 +542,7 @@ def plot_supplementary_panels(study: LoadedStudyData, out_dir: Path) -> None:
     fig.subplots_adjust(bottom=0.12, wspace=0.45)
     _save(fig, out_dir, "figS3_egocentric_polar_summary")
 
-    # Figure S5: Within-day local linear smoothed excess steps (sigma = 5, trials 1..75)
+    # Figure S6: Within-day local linear smoothed excess steps (sigma = 5, trials 1..75)
     trials = build_exp2_within_day_trials(study)
     records = []
     for (maze, day, subj), group in trials.groupby(["maze_name", "maze_day", "subject"]):
@@ -613,7 +613,7 @@ def plot_supplementary_panels(study: LoadedStudyData, out_dir: Path) -> None:
     fig.supylabel("Smoothed excess steps per trial", fontsize=22)
     fig.tight_layout(h_pad=1.5, w_pad=1.2, rect=(0.025, 0.025, 1, 1))
 
-    # Zoom-in inset for Maze B, Day 1 (trials 1–15), matching manuscript Figure S5.
+    # Zoom-in inset for Maze B, Day 1 (trials 1–15), matching manuscript Figure S6.
     inset_parent = axes[day_order.index(1), MAZE_ORDER.index("maze2")]
     early_inset = inset_parent.inset_axes([0.43, 0.48, 0.53, 0.44])
     early_f = fitted[
@@ -660,7 +660,33 @@ def plot_supplementary_panels(study: LoadedStudyData, out_dir: Path) -> None:
     early_inset.tick_params(labelsize=18)
     sns.despine(ax=early_inset)
 
-    _save(fig, out_dir, "figS5_within_day_excess_steps")
+    _save(fig, out_dir, "figS6_within_day_excess_steps")
+
+
+def plot_path_efficiency(daily: pd.DataFrame, out_dir: Path) -> None:
+    """Figure S5, with one topology-wide benchmark per maze."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(8, 3.2))
+    for maze in MAZE_ORDER:
+        group = daily.loc[daily.maze_name == maze]
+        days = group.experiment_day.to_numpy()
+        color = MAZE_PALETTE[maze]
+        ax.fill_between(days, group.lower, group.upper, alpha=0.2, color=color, lw=0)
+        ax.plot(days, group["mean"], "o-", color=color, mec="white", mew=0.8)
+        ax.hlines(group.benchmark.iloc[0], days[0], days[-1], color=color, ls="--", lw=1.5)
+        ax.text(days.mean(), 1.075, MAZE_DISPLAY_NAMES[maze], ha="center", weight="medium")
+    ax.set(xlabel="Experiment day", ylabel="Path efficiency", ylim=(0, 1.04),
+           xticks=[1, *range(5, 43, 5)], yticks=np.arange(0, 1.01, 0.2))
+    sns.despine()
+    fig.legend(handles=[
+        Line2D([], [], color="0.25", marker="o", ms=5, label="Mouse mean (95% CI)"),
+        Line2D([], [], color="0.25", ls="--", label="Best vector + anti-backward policy"),
+    ], loc="upper center", ncol=2, frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0, 1, 0.89))
+    with plt.rc_context({"svg.fonttype": "none", "pdf.fonttype": 42}):
+        for ext in ["pdf", "svg", "png"]:
+            fig.savefig(out_dir / f"figS5_path_efficiency.{ext}", dpi=180, bbox_inches="tight")
+    plt.close(fig)
 
 
 def generate_all_figures(
@@ -688,5 +714,6 @@ def generate_all_figures(
             refit_hbi=refit_hbi,
             resimulate_posterior=resimulate_posterior,
         )
+        plot_path_efficiency(stats_dict["path_efficiency"], fig_dir)
         plot_supplementary_panels(study, fig_dir)
         plot_top_informative_mazes(study, fig_dir)

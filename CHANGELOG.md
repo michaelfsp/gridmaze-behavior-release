@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.2
+
+Added Figure S5 (`figS5_path_efficiency.*`), the four path-efficiency
+benchmark macros (`path_efficiency_maxima.tex`), and numerical parity checks
+against the manuscript exports. The within-day and pilot HBI outputs are now
+`figS6_within_day_excess_steps` and `figS7_hbi_pilot_parameters`.
+Dataset v1.0.0, `mazex@v1.0.0-gridmaze`, and `pycbm@v1.0.1-gridmaze` are
+unchanged.
+
 ## v1.0.1
 
 Figure 5b now shows marginal group-mean posterior densities, whiskers of one

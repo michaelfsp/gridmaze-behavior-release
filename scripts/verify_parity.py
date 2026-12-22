@@ -173,6 +173,14 @@ def main() -> None:
     assert gen_s1 == ref_s1, "Table S1 LaTeX rows mismatch"
     print("  PASS Table S1 LaTeX parity: model_comparison_stage1_rows.tex", flush=True)
 
+    reference = Path(__file__).resolve().with_name("reference_manuscript_stats")
+    for name in ("path_efficiency_subject_day.csv", "path_efficiency_daily.csv"):
+        verify_csv_parity(stats_dir / name, reference / name)
+        print(f"  PASS Figure S5 parity: {name}", flush=True)
+    name = "path_efficiency_maxima.tex"
+    assert (stats_dir / name).read_text() == (reference / name).read_text(), name
+    print(f"  PASS LaTeX macro parity: {name}", flush=True)
+
     verify_pilot_hbi_parity(stats_dir)
     verify_hbi_directional_parity(stats_dir)
     print("ALL PARITY CHECKS PASSED!", flush=True)
